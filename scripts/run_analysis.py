@@ -342,7 +342,7 @@ for bar in bars:
 
 ax.axhline(0, color='black', linewidth=1.0)
 ax.set_ylabel('Financial Impact ($ Millions USD)', fontsize=12, fontweight='bold')
-ax.set_title('Quantified Business Case: Proactive Retention Financial Impact\n(Net Benefit: +$3.59M | ROI: 5.0x)', fontsize=14, fontweight='bold', pad=15)
+ax.set_title('Quantified Business Case: Proactive Retention Financial Impact\n(Net Benefit: +$3.11M | Gross ROI: 4.46x)', fontsize=14, fontweight='bold', pad=15)
 ax.set_ylim(-40, 10)
 plt.tight_layout()
 plt.savefig('figures/fig6_financial_roi.png', dpi=300)
