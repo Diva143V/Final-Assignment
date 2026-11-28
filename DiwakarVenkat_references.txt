@@ -10,8 +10,8 @@ https://hbr.org/1990/09/zero-defections-quality-comes-to-services
 2. Gallo, A. (2014). "The Value of Keeping the Right Customers." Harvard Business Review. [Synthesizes empirical benchmarks showing customer acquisition costs 5x to 25x more than retention]
 https://hbr.org/2014/10/the-value-of-keeping-the-right-customers
 
-3. McKinsey & Company (Telecommunications Insights). "Analytics-driven customer base management in telecommunications." [Reports that analytics-based retention programs reduce telecom churn by up to 15%]
-https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights
+3. Ascarza, E. (2018). "Retention Futility: Targeting High-Risk Customers Might Be Ineffective." Journal of Marketing Research, 55(1), 80-98. [Demonstrates via field experiments that targeting purely by churn risk can waste spend on 'sleeping dogs' or never-saved customers, motivating holdout RCTs and value/uplift prioritization]
+https://doi.org/10.1509/jmr.16.0163
 
 4. Verizon Communications Inc. (2024-2025). "Quarterly Earnings & Operational Metrics Reports." [Verifiable U.S. Tier-1 carrier postpaid phone churn benchmark of ~0.8%-1.1% monthly]
 https://www.verizon.com/about/investors/quarterly-reports

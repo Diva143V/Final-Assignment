@@ -110,7 +110,7 @@ inflect_idx = 3  # 9-12m bucket: 55.1% (up from 37.6% at 6-9m)
 ax.annotate(
     'Post-9m Step-Up: 37.6% -> 55.1%\n(Days 300-420 Window: 58.5%)',
     xy=(inflect_idx, eqp_summary.loc[inflect_idx, 'churn_rate'] * 100.0),
-    xytext=(2.2, 65),
+    xytext=(2.1, 66.5),
     arrowprops=dict(facecolor='#DC2626', shrink=0.06, width=2, headwidth=8),
     fontsize=10.0,
     fontweight='bold',
@@ -121,10 +121,10 @@ ax.annotate(
 peak_idx = 7  # 26m+ bucket: 59.3%
 ax.annotate(
     'Aging Peak: 59.3%',
-    xy=(peak_idx, eqp_summary.loc[peak_idx, 'churn_rate'] * 100.0),
-    xytext=(5.4, 68),
+    xy=(peak_idx, 63.2),
+    xytext=(5.1, 72.0),
     arrowprops=dict(facecolor='#991B1B', shrink=0.06, width=1.8, headwidth=7),
-    fontsize=10,
+    fontsize=10.5,
     fontweight='bold',
     color='#991B1B',
 )
@@ -133,7 +133,7 @@ for bar in bars:
     height = bar.get_height()
     ax.text(bar.get_x() + bar.get_width() / 2.0, height + 1.0, f'{height:.1f}%', ha='center', va='bottom', fontsize=10.5, fontweight='bold')
 
-ax.set_ylim(0, 78)
+ax.set_ylim(0, 82)
 ax.tick_params(axis='both', labelsize=11)
 ax.set_xlabel('Equipment Age (Months on Current Handset)', fontsize=12, fontweight='bold', labelpad=10)
 ax.set_ylabel('Churn Rate (%)', fontsize=12, fontweight='bold')
@@ -228,8 +228,8 @@ lgb_model = LGBMClassifier(**lgb_params)
 lgb_model.fit(X_train, y_train)
 y_pred_lgb = lgb_model.predict(X_test)
 y_proba_lgb = lgb_model.predict_proba(X_test)[:, 1]
-model_predictions['LightGBM (Champion)'] = (y_pred_lgb, y_proba_lgb)
-lgb_metrics = compute_classification_metrics('LightGBM (Champion)', y_test, y_pred_lgb, y_proba_lgb)
+model_predictions['LightGBM (Preferred)'] = (y_pred_lgb, y_proba_lgb)
+lgb_metrics = compute_classification_metrics('LightGBM (Preferred)', y_test, y_pred_lgb, y_proba_lgb)
 eval_results.append(lgb_metrics)
 
 benchmark_df = pd.DataFrame(eval_results)
@@ -255,7 +255,7 @@ ax_cm.set_xlabel('Predicted (0: Stay, 1: Churn)', fontsize=12.5, fontweight='bol
 ax_cm.set_ylabel('Actual (0: Stay, 1: Churn)', fontsize=12.5, fontweight='bold', labelpad=10)
 ax_cm.tick_params(axis='both', labelsize=12)
 ax_cm.set_title(
-    f'LightGBM Champion Confusion Matrix\n(Acc: {lgb_metrics["Accuracy"]:.1%} | Recall: {lgb_metrics["Recall"]:.1%} | AUC: {lgb_metrics["ROC_AUC"]:.4f})',
+    f'LightGBM (Preferred) Confusion Matrix\n(Acc: {lgb_metrics["Accuracy"]:.1%} | Recall: {lgb_metrics["Recall"]:.1%} | AUC: {lgb_metrics["ROC_AUC"]:.4f})',
     fontsize=13.5,
     fontweight='bold',
     pad=12,

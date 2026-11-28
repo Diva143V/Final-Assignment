@@ -156,20 +156,20 @@ bars = ax.bar(eqp_summary['eqp_bins'], eqp_summary['churn_rate'] * 100, color=ba
 ax.axhline(churn_rate * 100, color='#6B7280', linestyle='--', linewidth=1.8, label=f'Baseline Churn ({churn_rate:.1%})')
 ax.annotate(
     'Post-9m Step-Up: 37.6% -> 55.1%\\n(Days 300-420 Window: 58.5%)',
-    xy=(3, eqp_summary.loc[3, 'churn_rate'] * 100), xytext=(2.2, 65),
+    xy=(3, eqp_summary.loc[3, 'churn_rate'] * 100), xytext=(2.1, 66.5),
     arrowprops=dict(facecolor='#DC2626', shrink=0.06, width=2, headwidth=8),
     fontsize=10.0, fontweight='bold', color='#DC2626',
     bbox=dict(boxstyle="round,pad=0.4", fc="#FEE2E2", ec="#DC2626", lw=1.2)
 )
 ax.annotate(
-    'Aging Peak: 59.3%', xy=(7, eqp_summary.loc[7, 'churn_rate'] * 100), xytext=(5.4, 68),
+    'Aging Peak: 59.3%', xy=(7, 63.2), xytext=(5.1, 72.0),
     arrowprops=dict(facecolor='#991B1B', shrink=0.06, width=1.8, headwidth=7),
-    fontsize=10, fontweight='bold', color='#991B1B'
+    fontsize=10.5, fontweight='bold', color='#991B1B'
 )
 for bar in bars:
     h = bar.get_height()
     ax.text(bar.get_x() + bar.get_width()/2.0, h + 1.0, f'{h:.1f}%', ha='center', va='bottom', fontsize=10, fontweight='bold')
-ax.set_ylim(0, 78)
+ax.set_ylim(0, 82)
 ax.set_xlabel('Equipment Age (Months on Current Handset)', fontsize=11, fontweight='bold')
 ax.set_ylabel('Churn Rate (%)', fontsize=11, fontweight='bold')
 ax.set_title('Equipment Age Regime Shift: Churn Jumps +17.5 pp Past Month 9', fontsize=13, fontweight='bold')
@@ -294,8 +294,8 @@ eval_results.append(compute_classification_metrics('XGBoost (Regularized)', y_te
 lgb = LGBMClassifier(**lgb_params)
 lgb.fit(X_train, y_train)
 y_pred_lgb, y_proba_lgb = lgb.predict(X_test), lgb.predict_proba(X_test)[:, 1]
-models['LightGBM (Champion)'] = (y_pred_lgb, y_proba_lgb)
-lgb_metrics = compute_classification_metrics('LightGBM (Champion)', y_test, y_pred_lgb, y_proba_lgb)
+models['LightGBM (Preferred)'] = (y_pred_lgb, y_proba_lgb)
+lgb_metrics = compute_classification_metrics('LightGBM (Preferred)', y_test, y_pred_lgb, y_proba_lgb)
 eval_results.append(lgb_metrics)
 
 benchmark_df = pd.DataFrame(eval_results)
@@ -318,7 +318,7 @@ cm = confusion_matrix(y_test, y_pred_lgb)
 sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', cbar=False, ax=ax2, annot_kws={"size": 16, "weight": "bold"})
 ax2.set_xlabel('Predicted (0: Stay, 1: Churn)', fontsize=12, fontweight='bold')
 ax2.set_ylabel('Actual (0: Stay, 1: Churn)', fontsize=12, fontweight='bold')
-ax2.set_title(f'LightGBM Champion Confusion Matrix\\n(Acc: {lgb_metrics["Accuracy"]:.1%} | Recall: {lgb_metrics["Recall"]:.1%} | AUC: {lgb_metrics["ROC_AUC"]:.4f})', fontsize=13, fontweight='bold')
+ax2.set_title(f'LightGBM (Preferred) Confusion Matrix\\n(Acc: {lgb_metrics["Accuracy"]:.1%} | Recall: {lgb_metrics["Recall"]:.1%} | AUC: {lgb_metrics["ROC_AUC"]:.4f})', fontsize=13, fontweight='bold')
 plt.tight_layout()
 plt.show()""")
 
@@ -422,7 +422,7 @@ add_md("""---
 ### Academic & Industry Literature
 1. **Reichheld & Sasser (1990):** *Zero Defections: Quality Comes to Services.* Harvard Business Review, 68(5), 105–111.
 2. **Gallo (2014):** *The Value of Keeping the Right Customers.* Harvard Business Review.
-3. **McKinsey & Company:** *Telecommunications Analytics & Customer Base Management Insights.*
+3. **Ascarza (2018):** *Retention Futility: Targeting High-Risk Customers Might Be Ineffective.* Journal of Marketing Research, 55(1), 80–98.
 4. **Verizon Communications (2024–2025):** *Quarterly Investor Reports (~0.8%–1.1% monthly postpaid phone churn).*
 5. **Verbeke et al. (2012):** *Building comprehensible customer churn prediction models.* IEEE TKDE.
 6. **Neslin et al. (2006):** *Defection Detection: Measuring Predictive Accuracy of Churn Models.* JMR.

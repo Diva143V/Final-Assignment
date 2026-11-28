@@ -46,7 +46,7 @@
       "Recall": 0.6469935431799838
     },
     {
-      "Model Name": "LightGBM (Champion)",
+      "Model Name": "LightGBM (Preferred)",
       "Accuracy": 0.64155,
       "ROC_AUC": 0.6968327627291457,
       "PR_AUC": 0.6851744467841722,
