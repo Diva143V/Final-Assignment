@@ -40,4 +40,3 @@ Unit campaign costs ($45/sub for Pillar 2; $50 hardware credit and $20 digital c
 GENERATIVE AI DISCLOSURE STATEMENT:
 In compliance with Omnicampus guidelines, Generative AI assistance (Google Gemini / Antigravity IDE Agent) was used to assist in structuring the analytical framework, refactoring Python scripts, and formatting slide layouts. All model training, 5-fold cross-validation, preprocessing, and financial sensitivity calculations were independently and reproducibly executed on Company A's raw dataset in the attached Jupyter Notebook (DiwakarVenkat.ipynb).
 Project Repository URL (including scripts & artifacts): https://github.com/Diva143V/Final-Assignment
-Local IDE Session Reference (no public chat URL generated): 10e48b56-d4ca-46d7-9ec9-4f10e6f81cc8

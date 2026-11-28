@@ -432,7 +432,7 @@ add_md("""---
 10. **McKinney (2010):** *Data Structures for Statistical Computing in Python.* SciPy.
 
 ### Generative AI Disclosure
-*Generative AI assistance (Google Gemini / Antigravity IDE Agent) was utilized for analytical structuring and slide formatting. Repository: `https://github.com/Diva143V/Final-Assignment` (Local IDE Session `10e48b56-d4ca-46d7-9ec9-4f10e6f81cc8`).*""")
+*Generative AI assistance (Google Gemini / Antigravity IDE Agent) was utilized for analytical structuring and slide formatting. Repository: `https://github.com/Diva143V/Final-Assignment`.*""")
 
 notebook_json = {
     "cells": cells,
