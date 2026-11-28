@@ -3,9 +3,19 @@
     "total_customers": 100000,
     "overall_churn_rate": 0.49562,
     "mean_arpu": 58.71998484590209,
-    "annual_rev": 70212425.40000266,
-    "annual_churn_loss": 34449546.40000038,
+    "total_monthly_rev": 5851035.450000222,
+    "churned_monthly_rev": 2870795.533333365,
+    "annualized_rev_run_rate": 70212425.40000266,
+    "churned_rev_run_rate": 34449546.40000038,
+    "cliff_300_420_count": 23807,
+    "cliff_300_420_churn": 0.5846179695047675,
+    "outside_cliff_churn": 0.4678120037273765,
     "n_features_engineered": 117
+  },
+  "cv": {
+    "n_splits": 5,
+    "lgbm_cv_mean_auc": 0.697470456331813,
+    "lgbm_cv_std_auc": 0.004795298227792801
   },
   "benchmarks": [
     {
@@ -27,7 +37,7 @@
       "Recall": 0.6427562550443906
     },
     {
-      "Model Name": "Tuned XGBoost Classifier",
+      "Model Name": "XGBoost (Regularized)",
       "Accuracy": 0.6378,
       "ROC_AUC": 0.6952805775279238,
       "PR_AUC": 0.6840122036127402,
@@ -36,22 +46,13 @@
       "Recall": 0.6469935431799838
     },
     {
-      "Model Name": "Tuned LightGBM (Champion)",
+      "Model Name": "LightGBM (Champion)",
       "Accuracy": 0.64155,
       "ROC_AUC": 0.6968327627291457,
       "PR_AUC": 0.6851744467841722,
       "F1_Score": 0.64271118863693,
       "Precision": 0.6350832266325224,
       "Recall": 0.6505246166263116
-    },
-    {
-      "Model Name": "Ensemble (LGBM + XGB)",
-      "Accuracy": 0.6414,
-      "ROC_AUC": 0.69707232128056,
-      "PR_AUC": 0.6856973197970384,
-      "F1_Score": 0.6430420067688633,
-      "Precision": 0.6345776031434185,
-      "Recall": 0.6517352703793382
     }
   ],
   "top_features": {
@@ -68,108 +69,163 @@
     "crclscod": 530,
     "hnd_price": 527
   },
-  "financials_pillar1_cliff": {
-    "target_subs": 12380,
-    "target_arpu": 37.99750605815428,
-    "target_churn": 0.6575121163166397,
-    "expected_churners": 8140,
+  "financials_pillar1_50": {
+    "target_subs": 12295,
+    "target_arpu": 37.89660532736478,
+    "target_churn": 0.6571777145180968,
+    "expected_churners": 8080,
     "offer_cost_per_sub": 50.0,
     "save_rate": 0.25,
-    "campaign_cost": 619000.0,
-    "saved_accounts": 2035,
-    "gross_preserved": 927899.0979401274,
-    "net_profit_gross": 308899.09794012737,
-    "margin_adj_net": -155050.45102993632,
-    "roi_gross": 1.4990292373830814,
-    "net_roi_pct": 49.90292373830813,
-    "payback_months": 8.005180753478102
+    "contribution_margin": 0.5,
+    "campaign_cost": 614750.0,
+    "saved_accounts": 2020,
+    "gross_preserved": 918613.7131353223,
+    "net_profit_gross": 303863.7131353223,
+    "margin_adj_net": -155443.14343233884,
+    "roi_gross": 1.4942882686219152,
+    "roi_margin_adj": 0.7471441343109576,
+    "breakeven_save_rate": 0.3346074586138038,
+    "net_roi_pct": 49.428826862191514,
+    "payback_months": 16.06115801346258
+  },
+  "financials_pillar1_20": {
+    "target_subs": 12295,
+    "target_arpu": 37.89660532736478,
+    "target_churn": 0.6571777145180968,
+    "expected_churners": 8080,
+    "offer_cost_per_sub": 20.0,
+    "save_rate": 0.25,
+    "contribution_margin": 0.5,
+    "campaign_cost": 245900.0,
+    "saved_accounts": 2020,
+    "gross_preserved": 918613.7131353223,
+    "net_profit_gross": 672713.7131353223,
+    "margin_adj_net": 213406.85656766116,
+    "roi_gross": 3.735720671554788,
+    "roi_margin_adj": 1.867860335777394,
+    "breakeven_save_rate": 0.1338429834455215,
+    "net_roi_pct": 273.5720671554788,
+    "payback_months": 6.424463205385033
   },
   "financials_top20": {
     "target_subs": 20000,
-    "target_arpu": 116.26211395840751,
-    "target_churn": 0.57375,
-    "expected_churners": 11475,
+    "target_arpu": 115.96895500006501,
+    "target_churn": 0.57525,
+    "expected_churners": 11505,
     "offer_cost_per_sub": 45.0,
     "save_rate": 0.25,
+    "contribution_margin": 0.5,
     "campaign_cost": 900000.0,
-    "saved_accounts": 2869,
-    "gross_preserved": 4002672.0593600534,
-    "net_profit_gross": 3102672.0593600534,
-    "margin_adj_net": 1101336.0296800267,
-    "roi_gross": 4.447413399288949,
-    "net_roi_pct": 344.74133992889483,
-    "payback_months": 2.6981975639859694
+    "saved_accounts": 2876,
+    "gross_preserved": 4002320.574962244,
+    "net_profit_gross": 3102320.574962244,
+    "margin_adj_net": 1101160.287481122,
+    "roi_gross": 4.44702286106916,
+    "roi_margin_adj": 2.22351143053458,
+    "breakeven_save_rate": 0.11242499898332128,
+    "net_roi_pct": 344.702286106916,
+    "payback_months": 5.396869040207696
   },
+  "sensitivity_matrix": [
+    {
+      "save_rate": 0.1,
+      "p2_gross_m": 1.6003715790008972,
+      "p2_margin_net_m": -0.09981421049955139,
+      "p1_50_margin_net_m": -0.4310272573729355,
+      "p1_20_margin_net_m": -0.062177257372935536
+    },
+    {
+      "save_rate": 0.15,
+      "p2_gross_m": 2.4019489959613467,
+      "p2_margin_net_m": 0.30097449798067333,
+      "p1_50_margin_net_m": -0.3391658860594033,
+      "p1_20_margin_net_m": 0.029684113940596696
+    },
+    {
+      "save_rate": 0.25,
+      "p2_gross_m": 4.002320574962244,
+      "p2_margin_net_m": 1.101160287481122,
+      "p1_50_margin_net_m": -0.15544314343233884,
+      "p1_20_margin_net_m": 0.21340685656766117
+    },
+    {
+      "save_rate": 0.35,
+      "p2_gross_m": 5.6040837814231415,
+      "p2_margin_net_m": 1.9020418907115706,
+      "p1_50_margin_net_m": 0.028279599194725627,
+      "p1_20_margin_net_m": 0.3971295991947256
+    }
+  ],
   "profit_curve_key_cutoffs": [
     {
       "cutoff_pct": 5,
       "targeted_subs": 5000,
-      "cohort_arpu": 184.45184916677,
+      "cohort_arpu": 184.22237666677,
       "campaign_cost_m": 0.225,
-      "gross_preserved_m": 1.6379324206009176,
-      "net_profit_gross_m": 1.4129324206009177,
-      "margin_adjusted_net_m": 0.5939662103004588,
-      "roi_multiple": 7.27969964711519
+      "gross_preserved_m": 1.646948047400924,
+      "net_profit_gross_m": 1.4219480474009238,
+      "margin_adjusted_net_m": 0.598474023700462,
+      "roi_margin_adj": 3.659884549779831
     },
     {
       "cutoff_pct": 10,
       "targeted_subs": 10000,
-      "cohort_arpu": 148.09565416673001,
+      "cohort_arpu": 147.841822083415,
       "campaign_cost_m": 0.45,
-      "gross_preserved_m": 2.5804186782011036,
-      "net_profit_gross_m": 2.1304186782011034,
-      "margin_adjusted_net_m": 0.8402093391005518,
-      "roi_multiple": 5.734263729335786
+      "gross_preserved_m": 2.581318213576426,
+      "net_profit_gross_m": 2.1313182135764257,
+      "margin_adjusted_net_m": 0.8406591067882129,
+      "roi_margin_adj": 2.8681313484182507
     },
     {
       "cutoff_pct": 15,
       "targeted_subs": 15000,
-      "cohort_arpu": 128.88640694452,
+      "cohort_arpu": 128.74981388895333,
       "campaign_cost_m": 0.675,
-      "gross_preserved_m": 3.339189031118624,
-      "net_profit_gross_m": 2.664189031118624,
-      "margin_adjusted_net_m": 0.994594515559312,
-      "roi_multiple": 4.946946712768332
+      "gross_preserved_m": 3.34337516706834,
+      "net_profit_gross_m": 2.6683751670683398,
+      "margin_adjusted_net_m": 0.99668758353417,
+      "roi_margin_adj": 2.4765741978283997
     },
     {
       "cutoff_pct": 20,
       "targeted_subs": 20000,
-      "cohort_arpu": 116.26211395840751,
+      "cohort_arpu": 115.96895500006501,
       "campaign_cost_m": 0.9,
-      "gross_preserved_m": 4.002672059360053,
-      "net_profit_gross_m": 3.1026720593600534,
-      "margin_adjusted_net_m": 1.1013360296800268,
-      "roi_multiple": 4.447413399288949
+      "gross_preserved_m": 4.002320574962244,
+      "net_profit_gross_m": 3.102320574962244,
+      "margin_adjusted_net_m": 1.101160287481122,
+      "roi_margin_adj": 2.22351143053458
     },
     {
       "cutoff_pct": 25,
       "targeted_subs": 25000,
-      "cohort_arpu": 107.30780350005801,
+      "cohort_arpu": 107.059490500058,
       "campaign_cost_m": 1.125,
-      "gross_preserved_m": 4.6086555447204915,
-      "net_profit_gross_m": 3.4836555447204915,
-      "margin_adjusted_net_m": 1.1793277723602458,
-      "roi_multiple": 4.096582706418214
+      "gross_preserved_m": 4.614692278514501,
+      "net_profit_gross_m": 3.4896922785145006,
+      "margin_adjusted_net_m": 1.1823461392572503,
+      "roi_margin_adj": 2.050974346006445
     },
     {
       "cutoff_pct": 30,
       "targeted_subs": 30000,
-      "cohort_arpu": 100.33318583338333,
+      "cohort_arpu": 100.15406000005,
       "campaign_cost_m": 1.35,
-      "gross_preserved_m": 5.159132415552571,
-      "net_profit_gross_m": 3.8091324155525705,
-      "margin_adjusted_net_m": 1.2295662077762852,
-      "roi_multiple": 3.821579567075978
+      "gross_preserved_m": 5.1703531934425815,
+      "net_profit_gross_m": 3.8203531934425814,
+      "margin_adjusted_net_m": 1.2351765967212907,
+      "roi_margin_adj": 1.914945627200956
     },
     {
       "cutoff_pct": 40,
       "targeted_subs": 40000,
-      "cohort_arpu": 89.80696625003625,
+      "cohort_arpu": 89.66519635420376,
       "campaign_cost_m": 1.8,
-      "gross_preserved_m": 6.114776718032468,
-      "net_profit_gross_m": 4.314776718032468,
-      "margin_adjusted_net_m": 1.257388359016234,
-      "roi_multiple": 3.3970981766847044
+      "gross_preserved_m": 6.113731748215029,
+      "net_profit_gross_m": 4.313731748215029,
+      "margin_adjusted_net_m": 1.2568658741075145,
+      "roi_margin_adj": 1.6982588189486192
     }
   ]
 }

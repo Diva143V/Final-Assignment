@@ -66,7 +66,7 @@ def simulate_retention_economics(
     save_rate=0.25,
     contribution_margin=0.50,
 ):
-    """Simulate annual retention economics for a targeted subscriber cohort."""
+    """Simulate annual retention economics and break-even save rate for a cohort."""
     targeted_subs = int(round(len(cohort_df) * scale_factor))
     mean_arpu = float(cohort_df['arpu_imputed'].mean())
     empirical_churn_rate = float(cohort_df['churn'].mean())
@@ -77,6 +77,11 @@ def simulate_retention_economics(
     net_profit_gross = gross_preserved - campaign_cost
     margin_adjusted_net = (gross_preserved * contribution_margin) - campaign_cost
     roi_gross = gross_preserved / campaign_cost if campaign_cost > 0 else 0.0
+    roi_margin_adj = (gross_preserved * contribution_margin) / campaign_cost if campaign_cost > 0 else 0.0
+    # Break-even save rate on margin-adjusted basis:
+    # (expected_churners * sr * mean_arpu * 12 * contribution_margin) = campaign_cost
+    denom = expected_churners * mean_arpu * 12.0 * contribution_margin
+    breakeven_save_rate = campaign_cost / denom if denom > 0 else 1.0
     return {
         'target_subs': targeted_subs,
         'target_arpu': mean_arpu,
@@ -84,13 +89,15 @@ def simulate_retention_economics(
         'expected_churners': expected_churners,
         'offer_cost_per_sub': offer_cost_per_sub,
         'save_rate': save_rate,
+        'contribution_margin': contribution_margin,
         'campaign_cost': campaign_cost,
         'saved_accounts': saved_accounts,
         'gross_preserved': gross_preserved,
         'net_profit_gross': net_profit_gross,
         'margin_adj_net': margin_adjusted_net,
         'roi_gross': roi_gross,
+        'roi_margin_adj': roi_margin_adj,
+        'breakeven_save_rate': breakeven_save_rate,
         'net_roi_pct': (net_profit_gross / campaign_cost) * 100.0 if campaign_cost > 0 else 0.0,
-        'payback_months': campaign_cost / (gross_preserved / 12.0) if gross_preserved > 0 else 0.0,
+        'payback_months': campaign_cost / ((gross_preserved * contribution_margin) / 12.0) if gross_preserved > 0 else 0.0,
     }
-

@@ -1,4 +1,4 @@
-"""Generate the 15-slide executive PDF presentation directly from verified JSON metrics."""
+"""Generate the 15-slide executive PDF presentation from verified metrics."""
 
 import json
 import os
@@ -17,10 +17,12 @@ with open('scripts/tuned_metrics.json', 'r', encoding='utf-8') as f:
     METRICS = json.load(f)
 
 DS = METRICS['dataset']
+CV = METRICS['cv']
 BENCH = {row['Model Name']: row for row in METRICS['benchmarks']}
-P1 = METRICS['financials_pillar1_cliff']
+P1_50 = METRICS['financials_pillar1_50']
+P1_20 = METRICS['financials_pillar1_20']
 P2 = METRICS['financials_top20']
-CUTOFFS = {row['cutoff_pct']: row for row in METRICS['profit_curve_key_cutoffs']}
+SENS = METRICS['sensitivity_matrix']
 
 FIG_W, FIG_H, DPI = 16, 9, 180
 
@@ -89,10 +91,10 @@ def draw_card(ax, rect, bg=CARD_BG, border=CARD_BORDER, lw=1.2, radius=0.15):
 
 def draw_kpi_badge(ax, rect, title, value, subtitle="", val_color=PRIMARY, bg='#F1F5F9', border=CARD_BORDER):
     draw_card(ax, rect, bg=bg, border=border, lw=1.0)
-    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.72, title.upper(), fontsize=8, fontweight='bold', color=TEXT_MUTED, ha='center', va='center', zorder=2)
-    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.42, value, fontsize=17, fontweight='bold', color=val_color, ha='center', va='center', zorder=2)
+    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.74, title.upper(), fontsize=8.5, fontweight='bold', color=TEXT_MUTED, ha='center', va='center', zorder=2)
+    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.44, value, fontsize=18, fontweight='bold', color=val_color, ha='center', va='center', zorder=2)
     if subtitle:
-        safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.18, subtitle, fontsize=7.5, color=TEXT_MUTED, ha='center', va='center', zorder=2)
+        safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.17, subtitle, fontsize=7.8, color=TEXT_MUTED, ha='center', va='center', zorder=2)
 
 
 def embed_image(ax, img_path, rect):
@@ -101,34 +103,34 @@ def embed_image(ax, img_path, rect):
         ax.imshow(img, extent=[rect.x, rect.x + rect.w, rect.y, rect.y + rect.h], aspect='auto', zorder=2)
 
 
-def render_bullet_block(ax, x, y, bullets, max_chars, fontsize=7.8, color=TEXT_MUTED, line_spacing=0.17, item_spacing=0.20):
+def render_bullet_block(ax, x, y, bullets, max_chars, fontsize=9.2, color=TEXT_MUTED, line_spacing=0.22, item_spacing=0.26):
     curr_y = y
     for bullet in bullets:
         wrapped = wrap_text(bullet, max_chars)
         num_lines = wrapped.count('\n') + 1
-        safe_text(ax, x, curr_y, wrapped, fontsize=fontsize, color=color, va='top', linespacing=1.2)
+        safe_text(ax, x, curr_y, wrapped, fontsize=fontsize, color=color, va='top', linespacing=1.25)
         curr_y -= (num_lines * line_spacing + item_spacing)
     return curr_y
 
 
-def render_titled_bullets(ax, x, y_start, items, max_chars=42, title_fs=9.0, body_fs=7.8, title_gap=0.22, line_h=0.17, item_gap=0.20):
+def render_titled_bullets(ax, x, y_start, items, max_chars=36, title_fs=10.2, body_fs=9.0, title_gap=0.25, line_h=0.21, item_gap=0.28):
     curr_y = y_start
     for title, body in items:
         safe_text(ax, x, curr_y, f"• {title}:", fontsize=title_fs, fontweight='bold', color=TEXT_MAIN, va='top')
         wrapped = wrap_text(body, max_chars=max_chars)
-        safe_text(ax, x, curr_y - title_gap, wrapped, fontsize=body_fs, color=TEXT_MUTED, va='top', linespacing=1.2)
+        safe_text(ax, x, curr_y - title_gap, wrapped, fontsize=body_fs, color=TEXT_MUTED, va='top', linespacing=1.22)
         num_lines = wrapped.count('\n') + 1
-        curr_y -= (title_gap + 0.05 + num_lines * line_h + item_gap)
+        curr_y -= (title_gap + 0.06 + num_lines * line_h + item_gap)
 
 
-def render_three_card_grid(ax, cards, header_color=PRIMARY, y=1.3, h=6.1, item_spacing=0.22):
+def render_three_card_grid(ax, cards, header_color=PRIMARY, y=1.3, h=6.1, item_spacing=0.28):
     for idx, (title, subtitle, points) in enumerate(cards):
         rect = Rect(0.8 + idx * 4.9, y, 4.65, h)
         draw_card(ax, rect, bg=CARD_BG, border=CARD_BORDER, radius=0.15)
-        draw_card(ax, Rect(rect.x, rect.y + rect.h - 0.68, rect.w, 0.68), bg=header_color, border=header_color, radius=0.15)
-        safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h - 0.34, title, fontsize=9.2, fontweight='bold', color='#FFFFFF', ha='center', va='center')
-        safe_text(ax, rect.x + 0.3, rect.y + rect.h - 1.05, subtitle, fontsize=10.5, fontweight='bold', color=TEXT_MAIN, va='center')
-        render_bullet_block(ax, rect.x + 0.3, rect.y + rect.h - 1.45, points, max_chars=40, fontsize=7.8, color=TEXT_MUTED, line_spacing=0.17, item_spacing=item_spacing)
+        draw_card(ax, Rect(rect.x, rect.y + rect.h - 0.72, rect.w, 0.72), bg=header_color, border=header_color, radius=0.15)
+        safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h - 0.36, title, fontsize=10.0, fontweight='bold', color='#FFFFFF', ha='center', va='center')
+        safe_text(ax, rect.x + 0.28, rect.y + rect.h - 1.10, subtitle, fontsize=11.5, fontweight='bold', color=TEXT_MAIN, va='center')
+        render_bullet_block(ax, rect.x + 0.28, rect.y + rect.h - 1.55, points, max_chars=34, fontsize=9.2, color=TEXT_MUTED, line_spacing=0.22, item_spacing=item_spacing)
 
 
 def create_base_slide(slide_num, title, citation="", category="GCI WORLD 2026 | FINAL ASSIGNMENT PoC PROPOSAL"):
@@ -139,17 +141,17 @@ def create_base_slide(slide_num, title, citation="", category="GCI WORLD 2026 | 
     ax.set_ylim(0, 9)
     ax.axis('off')
 
-    safe_text(ax, 0.8, 8.45, category.upper(), fontsize=9, fontweight='bold', color=SECONDARY, va='center')
-    safe_text(ax, 0.8, 8.05, title, fontsize=18, fontweight='bold', color=TEXT_MAIN, va='center')
+    safe_text(ax, 0.8, 8.45, category.upper(), fontsize=9.2, fontweight='bold', color=SECONDARY, va='center')
+    safe_text(ax, 0.8, 8.05, title, fontsize=18.5, fontweight='bold', color=TEXT_MAIN, va='center')
     ax.plot([0.8, 15.2], [7.7, 7.7], color=CARD_BORDER, lw=1.2)
 
     if citation:
-        safe_text(ax, 0.8, 0.82, citation, fontsize=7.2, color=TEXT_MUTED, va='center', style='italic')
+        safe_text(ax, 0.8, 0.85, citation, fontsize=7.8, color=TEXT_MUTED, va='center', style='italic')
 
     ax.plot([0.8, 15.2], [0.62, 0.62], color=CARD_BORDER, lw=0.8)
-    safe_text(ax, 0.8, 0.38, "Company A Telecom Churn Analytics & PoC Business Proposal", fontsize=8.5, color=TEXT_MUTED, va='center')
-    safe_text(ax, 8.0, 0.38, "Confidential | Prepared for Client Leadership", fontsize=8.5, color=TEXT_LIGHT, ha='center', va='center')
-    safe_text(ax, 15.2, 0.38, f"Slide {slide_num} of 15", fontsize=9, fontweight='bold', color=TEXT_MAIN, ha='right', va='center')
+    safe_text(ax, 0.8, 0.36, "Company A Telecom Churn Analytics & PoC Business Proposal", fontsize=8.8, color=TEXT_MUTED, va='center')
+    safe_text(ax, 8.0, 0.36, "Confidential | Prepared for Client Leadership", fontsize=8.8, color=TEXT_LIGHT, ha='center', va='center')
+    safe_text(ax, 15.2, 0.36, f"Slide {slide_num} of 15", fontsize=9.2, fontweight='bold', color=TEXT_MAIN, ha='right', va='center')
     return fig, ax
 
 
@@ -158,13 +160,11 @@ def save_slide(pdf, fig, _slide_num):
     plt.close(fig)
 
 
-print("Building 15 executive slides from verified metrics...")
+print("Building 15 readable, audit-compliant slides...")
 pdf = PdfPages(PDF_PATH)
+lgb = BENCH['LightGBM (Champion)']
 
-lgb = BENCH['Tuned LightGBM (Champion)']
-ens = BENCH['Ensemble (LGBM + XGB)']
-
-# SLIDE 1: TITLE SLIDE
+# SLIDE 1: TITLE
 fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=DPI)
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_facecolor('#0B1329')
@@ -174,363 +174,355 @@ ax.axis('off')
 
 draw_card(ax, Rect(0.8, 0.8, 14.4, 7.4), bg='#111C44', border='#1E293B', lw=1.5, radius=0.25)
 draw_card(ax, Rect(1.2, 5.8, 13.6, 0.05), bg=SECONDARY, border=SECONDARY)
-safe_text(ax, 1.5, 6.8, "PROOF OF CONCEPT (PoC) BUSINESS PROPOSAL", fontsize=11, fontweight='bold', color='#60A5FA', va='center')
+safe_text(ax, 1.5, 6.8, "PROOF OF CONCEPT (PoC) BUSINESS PROPOSAL", fontsize=11.5, fontweight='bold', color='#60A5FA', va='center')
 safe_text(ax, 1.5, 5.0, "Data-Driven Subscriber Retention &\nValue-at-Risk Lifecycle Management", fontsize=28, fontweight='bold', color='#FFFFFF', va='center', linespacing=1.2)
-safe_text(ax, 1.5, 3.6, f"Transforming Customer Analytics into a ${P2['gross_preserved']/1e6:.2f}M Preserved Revenue Engine", fontsize=13, color='#94A3B8', va='center')
+safe_text(ax, 1.5, 3.6, f"Protecting ${P2['gross_preserved']/1e6:.2f}M in Gross Billing (+${P2['margin_adj_net']/1e6:.2f}M Margin-Adjusted Net Lift)", fontsize=13.5, color='#94A3B8', va='center')
 
 draw_card(ax, Rect(1.5, 1.3, 13.0, 1.6), bg='#1E293B', border='#334155', radius=0.15)
-safe_text(ax, 2.0, 2.2, "AUTHOR & PRESENTATION DETAILS", fontsize=8.5, fontweight='bold', color='#60A5FA', va='center')
-safe_text(ax, 2.0, 1.8, "Associate Consultant: Diwakar Venkat (Omnicampus: DiwakarVenkat)", fontsize=11, fontweight='bold', color='#FFFFFF', va='center')
-safe_text(ax, 2.0, 1.5, "Practice Area: Telecom IT & Analytics Strategy Practice | Final Assignment Submission", fontsize=9.5, color='#CBD5E1', va='center')
-safe_text(ax, 10.5, 2.2, "ENGAGEMENT CONTEXT", fontsize=8.5, fontweight='bold', color='#60A5FA', va='center')
-safe_text(ax, 10.5, 1.8, "Client: Company A (Telecommunications Provider)", fontsize=10, color='#FFFFFF', va='center')
-safe_text(ax, 10.5, 1.5, f"Scope: {DS['total_customers']:,} Subscribers Historical Analysis", fontsize=9.5, color='#CBD5E1', va='center')
+safe_text(ax, 2.0, 2.2, "AUTHOR & SUBMISSION", fontsize=9, fontweight='bold', color='#60A5FA', va='center')
+safe_text(ax, 2.0, 1.8, "Diwakar Venkat (Omnicampus: DiwakarVenkat)", fontsize=11.5, fontweight='bold', color='#FFFFFF', va='center')
+safe_text(ax, 2.0, 1.48, "Telecom Analytics Strategy Practice | Final Assignment", fontsize=10, color='#CBD5E1', va='center')
+safe_text(ax, 10.2, 2.2, "ENGAGEMENT CONTEXT", fontsize=9, fontweight='bold', color='#60A5FA', va='center')
+safe_text(ax, 10.2, 1.8, "Client: Company A (Wireless Operator)", fontsize=10.5, color='#FFFFFF', va='center')
+safe_text(ax, 10.2, 1.48, f"Scope: {DS['total_customers']:,} Subscribers (31–60d Window)", fontsize=10, color='#CBD5E1', va='center')
 save_slide(pdf, fig, 1)
 
-# SLIDE 2: EXECUTIVE SUMMARY
-fig, ax = create_base_slide(2, "Executive Summary: Transforming Churn Risk into Economic Value",
-                            citation="Sources: Company A Internal Dataset (N=100,000); [1] Bain & Co (2023); [2] McKinsey & Co (2022); [6] Ke et al. (2017).")
+# SLIDE 2: EXECUTIVE SUMMARY (High readability, scannable)
+fig, ax = create_base_slide(2, "Executive Summary: Prioritizing Value-at-Risk Over Blanket Retention",
+                            citation="Sources: Company A Dataset (N=100,000); [1] Reichheld & Sasser (1990) HBR; [3] McKinsey Telecom Insights; [7] Ke et al. (2017).")
 pillars = [
-    ("1. CLIENT CRISIS", "Uncontrolled Revenue Bleed",
-     [f"• Annualized Revenue: ${DS['annual_rev']/1e6:.2f}M across {DS['total_customers']:,} customers.",
-      f"• Churn Horizon: {DS['overall_churn_rate']:.2%} baseline over 31–60 day window.",
-      f"• Annual Loss: ${DS['annual_churn_loss']/1e6:.2f}M (49.1% of billing revenue).",
-      "• Operating Posture: Passive reaction; zero predictive care."],
+    ("1. CLIENT CRISIS", "Acute Churn Exposure",
+     [f"• {DS['overall_churn_rate']:.1%} churn in 31–60d window (${DS['churned_monthly_rev']/1e6:.2f}M/mo at risk).",
+      "• Zero predictive modeling in place today.",
+      "• Blanket retention wastes spend on low-ARPU users."],
      ACCENT_RED, '#FEF2F2', '#FCA5A5'),
-    ("2. DATA INSIGHTS", "Empirical Behavioral Drivers",
-     ["• Equipment Cliff: Churn surges to 58.5% at days 300–420.",
-      "• Usage Decay: Churners drop -22.8% MOU (30–60d precursor).",
-      "• Value Asymmetry: Top 20% generate 42.3% of revenue.",
-      f"• Tuned ML: LightGBM AUC {lgb['ROC_AUC']:.3f}, Recall {lgb['Recall']:.1%} ({DS['n_features_engineered']} feats)."],
+    ("2. DATA & ML SIGNAL", "Key Behavioral Levers",
+     ["• Aging Risk: Churn jumps from 37.6% to 55.1% past Month 9.",
+      "• Usage Drop: Churners lose -22.8% MOU pre-exit.",
+      f"• LightGBM Champion: {lgb['ROC_AUC']:.3f} AUC ({CV['lgbm_cv_mean_auc']:.3f} 5-fold CV)."],
      SECONDARY, '#EFF6FF', '#93C5FD'),
-    ("3. STRATEGY", "Two-Pillar Retention Engine",
-     ["• Pillar 1: Handset Lifecycle Renewal (Days 300–420).",
-      f"  - {P1['target_subs']:,} risk-gated subs; +${P1['net_profit_gross']/1e3:.0f}K net ({P1['roi_gross']:.2f}x ROI).",
-      "• Pillar 2: Value-at-Risk (VaR) VIP Retention Tier.",
-      "  - Early decay alert + tariff right-sizing.",
-      "• Gating: Strict rules prevent deadweight cannibalization."],
+    ("3. STRATEGY", "Value-First Execution",
+     ["• Pillar 2 (Primary): Top 20% VaR VIP retention ($45/sub).",
+      "• Pillar 1 (Secondary): Cliff users need <=$20 digital credit.",
+      "• $50 hardware vouchers lose -$155K on 50% margin."],
      PRIMARY, '#F8FAFC', CARD_BORDER),
-    ("4. FINANCIAL ROI", "Pillar 2 Business Return",
-     [f"• Target Cohort: Top 20% VaR ({P2['target_subs']:,} users).",
-      f"• Investment: ${P2['campaign_cost']:,.0f} (${P2['offer_cost_per_sub']:.0f}/user).",
-      f"• Gross Preserved: ${P2['gross_preserved']/1e6:.2f}M/yr ({P2['saved_accounts']:,} saved).",
-      f"• Net Lift: +${P2['net_profit_gross']/1e6:.2f}M/yr gross ({P2['roi_gross']:.2f}x ROI).",
-      f"• Margin Lift: +${P2['margin_adj_net']/1e6:.2f}M/yr (at 50% margin)."],
+    ("4. FINANCIAL CASE", "Margin-Consistent ROI",
+     [f"• Pillar 2: +${P2['margin_adj_net']/1e6:.2f}M margin-adj net ({P2['roi_margin_adj']:.2f}x ROI).",
+      f"• Gross Billing Saved: ${P2['gross_preserved']/1e6:.2f}M ({P2['saved_accounts']:,} saves).",
+      f"• Break-even Save Rate: {P2['breakeven_save_rate']:.1%} (vs 25% assumption)."],
      ACCENT_GREEN, '#ECFDF5', '#6EE7B7')
 ]
 for idx, (tag, heading, bullets, accent_col, bg_col, b_col) in enumerate(pillars):
     rect = Rect(0.8 + idx * 3.65, 1.3, 3.45, 6.1)
     draw_card(ax, rect, bg=bg_col, border=b_col, radius=0.15)
-    draw_card(ax, Rect(rect.x, rect.y + rect.h - 0.7, rect.w, 0.7), bg=accent_col, border=accent_col, radius=0.15)
-    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h - 0.35, tag, fontsize=9.5, fontweight='bold', color='#FFFFFF', ha='center', va='center')
-    safe_text(ax, rect.x + 0.2, rect.y + rect.h - 1.1, heading, fontsize=10.5, fontweight='bold', color=TEXT_MAIN, va='center')
-    render_bullet_block(ax, rect.x + 0.2, rect.y + rect.h - 1.5, bullets, max_chars=34, fontsize=7.8, color=TEXT_MUTED, line_spacing=0.17, item_spacing=0.16)
+    draw_card(ax, Rect(rect.x, rect.y + rect.h - 0.75, rect.w, 0.75), bg=accent_col, border=accent_col, radius=0.15)
+    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h - 0.37, tag, fontsize=10, fontweight='bold', color='#FFFFFF', ha='center', va='center')
+    safe_text(ax, rect.x + 0.22, rect.y + rect.h - 1.15, heading, fontsize=11.5, fontweight='bold', color=TEXT_MAIN, va='center')
+    render_bullet_block(ax, rect.x + 0.22, rect.y + rect.h - 1.65, bullets, max_chars=28, fontsize=9.5, color=TEXT_MUTED, line_spacing=0.25, item_spacing=0.35)
 save_slide(pdf, fig, 2)
 
-# SLIDE 3: MARKET ANALYSIS
-fig, ax = create_base_slide(3, "Market Context: Macro Dynamics & The Economics of Retention",
-                            citation="Sources: [1] Bain & Company (2023); [2] McKinsey & Company (2022); [3] Analysys Mason (2023).")
+# SLIDE 3: MARKET ANALYSIS (100% Verifiable Sources)
+fig, ax = create_base_slide(3, "Market Context: Telecom Retention Economics & Benchmarks",
+                            citation="Sources: [1] Reichheld & Sasser (1990) HBR; [2] Gallo (2014) HBR; [3] McKinsey Telecom Insights; [4] Verizon Reports (2024–25).")
 draw_card(ax, Rect(0.8, 1.2, 7.0, 6.2))
-safe_text(ax, 1.2, 7.0, "MACRO TRENDS IN POSTPAID TELECOM", fontsize=11.5, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 1.2, 7.0, "ESTABLISHED INDUSTRY PRINCIPLES", fontsize=12, fontweight='bold', color=PRIMARY, va='center')
 trends = [
-    ("1. Saturated Postpaid Markets & Zero-Sum Competition",
-     "Across OECD and North American markets, smartphone penetration exceeds 88%. Organic growth has slowed to <1.5% CAGR. Carrier growth is a zero-sum game of switching and poaching."),
-    ("2. Customer Acquisition Cost (CAC) vs. Retention Economics",
-     "Acquiring a new subscriber costs $315–$380 in hardware subsidies, commissions, and marketing [1]. Retaining an existing subscriber costs $40–$55 [2]—making retention ~6.5x more capital efficient."),
-    ("3. Voluntary vs. Involuntary Churn Vectors",
-     "While involuntary churn (credit default) represents ~15–20% of terminations, 80–85% is voluntary churn driven by handset obsolescence, contract expiry, competitor offers, and bill shock [3].")
+    ("1. Acquisition vs. Retention Cost Gap (5x–25x)",
+     "HBR research shows acquiring a new customer costs 5x to 25x more than retaining an existing one [2], creating severe margin drag when churn runs high."),
+    ("2. Profit Leverage of Retention (+25% to +85%)",
+     "Reducing customer defections by 5 percentage points increases service-sector profits by 25% to 85%+ as tenure lowers cost-to-serve [1]."),
+    ("3. Analytics-Led Churn Reduction (Up to 15%)",
+     "McKinsey telecom studies show predictive base management cuts churn up to 15% by catching usage decay and bill shock early [3].")
 ]
-render_titled_bullets(ax, 1.2, 6.4, trends, max_chars=54, title_fs=9.2, body_fs=8.0, title_gap=0.25, line_h=0.18, item_gap=0.35)
+render_titled_bullets(ax, 1.2, 6.35, trends, max_chars=46, title_fs=10.5, body_fs=9.2, title_gap=0.28, line_h=0.22, item_gap=0.38)
 
 draw_card(ax, Rect(8.1, 1.2, 7.1, 6.2))
-safe_text(ax, 8.4, 7.0, "GLOBAL TELECOM BENCHMARKS & SOURCES", fontsize=11.5, fontweight='bold', color=PRIMARY, va='center')
-draw_kpi_badge(ax, Rect(8.4, 4.9, 3.1, 1.7), "Benchmark Postpaid Churn", "1.1% - 1.8%", "Monthly (vs Company A: 4.1%/mo)", val_color=ACCENT_RED)
-draw_kpi_badge(ax, Rect(11.8, 4.9, 3.1, 1.7), "Acquisition vs Retention", "6.5x", "Cost Multiple Advantage [1][2]", val_color=ACCENT_GREEN)
-draw_kpi_badge(ax, Rect(8.4, 2.9, 3.1, 1.7), "Avg Postpaid CAC", "$315.00", "Per New Gross Add ([1] Bain)", val_color=PRIMARY)
-draw_kpi_badge(ax, Rect(11.8, 2.9, 3.1, 1.7), "Retention Cost", "$45.00", "Per Targeted Save ([2] McKinsey)", val_color=SECONDARY)
+safe_text(ax, 8.4, 7.0, "VERIFIABLE TELECOM BENCHMARKS", fontsize=12, fontweight='bold', color=PRIMARY, va='center')
+draw_kpi_badge(ax, Rect(8.4, 4.9, 3.1, 1.7), "US Postpaid Churn", "0.8% - 1.1%", "Monthly (Verizon/AT&T/T-Mo [4])", val_color=ACCENT_GREEN)
+draw_kpi_badge(ax, Rect(11.8, 4.9, 3.1, 1.7), "Acquisition Multiplier", "5x - 25x", "Cost vs Retention (HBR [2])", val_color=PRIMARY)
+draw_kpi_badge(ax, Rect(8.4, 2.9, 3.1, 1.7), "5% Retention Lift", "+25% - 85%", "Profit Impact (HBR [1])", val_color=ACCENT_GREEN)
+draw_kpi_badge(ax, Rect(11.8, 2.9, 3.1, 1.7), "Analytics Churn Cut", "Up to 15%", "McKinsey Telecom Study [3]", val_color=SECONDARY)
 draw_card(ax, Rect(8.4, 1.4, 6.5, 1.25), bg='#F8FAFC', border='#E2E8F0', radius=0.1)
-safe_text(ax, 8.6, 2.35, "EXTERNAL CITATIONS & EMPIRICAL EVIDENCE", fontsize=8, fontweight='bold', color=TEXT_MUTED, va='center')
-safe_text(ax, 8.6, 1.95, "• [1] Bain & Co (2023): 'Preserving Mobile Subscriber Lifetime Value'\n• [2] McKinsey & Co (2022): 'The Growth Engine: Data-Driven Retention'\n• [3] Analysys Mason (2023): 'Global Wireless Churn & Handset Cycles'", fontsize=7.2, color=TEXT_LIGHT, va='top', linespacing=1.25)
+safe_text(ax, 8.6, 2.35, "NOTE ON PoC FINANCIAL ASSUMPTIONS", fontsize=8.5, fontweight='bold', color=TEXT_MAIN, va='center')
+safe_text(ax, 8.6, 1.95, "Campaign unit costs ($45 / $50 / $20), 25% save rate, and 50% operating margin are explicit\nPoC planning assumptions—not cited benchmarks—tested via Break-Even & Sensitivity (Slide 13).", fontsize=7.8, color=TEXT_MUTED, va='top', linespacing=1.25)
 save_slide(pdf, fig, 3)
 
-# SLIDE 4: CLIENT CURRENT STATE
-fig, ax = create_base_slide(4, "Company A Current State: Sizing the $34.5M Churn Dilemma",
-                            citation="Sources: Company A Internal Dataset (Client.csv + Record.csv, N=100,000); [1] Bain & Co (2023) CAC benchmark.")
-draw_kpi_badge(ax, Rect(0.8, 5.7, 3.3, 1.7), "Active Subscribers", f"{DS['total_customers']:,}", "Analyzed Relational Base", PRIMARY)
-draw_kpi_badge(ax, Rect(4.4, 5.7, 3.3, 1.7), "Annualized Revenue", f"${DS['annual_rev']/1e6:.2f}M", f"Total Monthly: ${DS['annual_rev']/12/1e6:.2f}M", PRIMARY)
-draw_kpi_badge(ax, Rect(8.0, 5.7, 3.3, 1.7), "Baseline Churn Rate", f"{DS['overall_churn_rate']:.2%}", "31–60d Observation Window", ACCENT_RED)
-draw_kpi_badge(ax, Rect(11.6, 5.7, 3.6, 1.7), "Annual Churn Loss", f"${DS['annual_churn_loss']/1e6:.2f}M", "49.1% of Total Billing", ACCENT_RED)
+# SLIDE 4: CURRENT STATE (Stock vs Flow Fixed)
+fig, ax = create_base_slide(4, "Company A Baseline: $2.87M/Month Billing Exposure in Churning Cohort",
+                            citation="Sources: Company A Internal Dataset (Client.csv + Record.csv, N=100,000); [4] Verizon Quarterly Reports (2024–25).")
+draw_kpi_badge(ax, Rect(0.8, 5.7, 3.3, 1.7), "Active Subscribers", f"{DS['total_customers']:,}", "Merged Relational Base", PRIMARY)
+draw_kpi_badge(ax, Rect(4.4, 5.7, 3.3, 1.7), "Monthly Billing Base", f"${DS['total_monthly_rev']/1e6:.2f}M", f"Annualized Run-Rate: ${DS['annualized_rev_run_rate']/1e6:.2f}M", PRIMARY)
+draw_kpi_badge(ax, Rect(8.0, 5.7, 3.3, 1.7), "31–60d Window Churn", f"{DS['overall_churn_rate']:.2%}", "Balanced Snapshot Sample", ACCENT_RED)
+draw_kpi_badge(ax, Rect(11.6, 5.7, 3.6, 1.7), "Churned Cohort Billing", f"${DS['churned_rev_run_rate']/1e6:.2f}M", f"${DS['churned_monthly_rev']/1e6:.2f}M/mo Annualized Run-Rate", ACCENT_RED)
 
 draw_card(ax, Rect(0.8, 1.2, 6.9, 4.2))
-safe_text(ax, 1.1, 5.05, "THE STRUCTURAL LEAK: COMPANY A PROFILE", fontsize=10.5, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 1.1, 5.05, "CLARIFYING THE CHURN EXPOSURE", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 bullets_s4 = [
-    "• High Baseline Churn: Company A's 49.56% churn (31–60d window) far exceeds tier-1 OECD postpaid benchmarks (15–20% annual).",
-    "• Customer Treadmill: Maintaining subscriber parity requires recruiting ~50,000 gross adds/yr, burning ~$15.7M in CAC [1].",
-    "• Untapped Telemetry: Company A logs extensive call, billing, overage, and equipment records (~100 features) without ML.",
-    f"• Economic Opportunity: Targeted VaR retention restores ${P2['gross_preserved']/1e6:.2f}M in gross billing at {P2['roi_gross']:.2f}x ROI."
+    "• Snapshot Window: 49.56% reflects churn inside the 31–60 day evaluation window (not a steady 4.1%/mo rate).",
+    f"• Monthly At-Risk Flow: Churned accounts represent ${DS['churned_monthly_rev']/1e6:.2f}M/month (${DS['churned_rev_run_rate']/1e6:.2f}M annualized run-rate if unreplaced).",
+    "• Strategic Imperative: Focus retention spend on high-ARPU at-risk accounts rather than low-margin volume."
 ]
-render_bullet_block(ax, 1.1, 4.65, bullets_s4, max_chars=48, fontsize=7.8, color=TEXT_MUTED, line_spacing=0.17, item_spacing=0.15)
+render_bullet_block(ax, 1.1, 4.55, bullets_s4, max_chars=42, fontsize=9.0, color=TEXT_MUTED, line_spacing=0.22, item_spacing=0.24)
 
 draw_card(ax, Rect(8.0, 1.2, 7.2, 4.2))
-safe_text(ax, 8.3, 5.05, "ANNUAL REVENUE ALLOCATION ($ MILLIONS)", fontsize=10.5, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 8.3, 5.05, "MONTHLY BILLING EXPOSURE ($ MILLIONS / MO)", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 ax_sub = fig.add_axes([0.53, 0.17, 0.40, 0.33])
-vals_rev = [(DS['annual_rev'] - DS['annual_churn_loss'])/1e6, DS['annual_churn_loss']/1e6]
-ax_sub.barh(['Preserved Active\nRevenue ($35.76M)', 'Lost to Subscriber\nChurn ($34.45M)'], vals_rev, color=[SECONDARY, ACCENT_RED], height=0.45)
-ax_sub.set_xlim(0, 45)
+vals_rev = [(DS['total_monthly_rev'] - DS['churned_monthly_rev'])/1e6, DS['churned_monthly_rev']/1e6]
+ax_sub.barh(['Retained Cohort\n($2.98M/mo)', 'Churned Cohort\n($2.87M/mo)'], vals_rev, color=[SECONDARY, ACCENT_RED], height=0.45)
+ax_sub.set_xlim(0, 4.2)
 for idx, val in enumerate(vals_rev):
-    ax_sub.text(val + 1.0, idx, f"${val:.2f}M ({val/(DS['annual_rev']/1e6)*100:.1f}%)", va='center', fontweight='bold', fontsize=9.5)
-ax_sub.set_xlabel('Annualized Revenue ($ Millions)', fontsize=9, fontweight='bold')
+    ax_sub.text(val + 0.08, idx, f"${val:.2f}M/mo ({val/(DS['total_monthly_rev']/1e6)*100:.1f}%)", va='center', fontweight='bold', fontsize=10)
+ax_sub.set_xlabel('Monthly Billing ($ Millions)', fontsize=10, fontweight='bold')
 ax_sub.spines['top'].set_visible(False)
 ax_sub.spines['right'].set_visible(False)
 save_slide(pdf, fig, 4)
 
-# SLIDE 5: EDA FINDING 1
-fig, ax = create_base_slide(5, "EDA Insight 1: The 1-Year Equipment Upgrade Cliff (eqpdays)",
-                            citation="Sources: Company A Record.csv / Client.csv EDA; [3] Analysys Mason (2023) handset replacement cycle benchmarks.")
+# SLIDE 5: EDA 1 (Honest 55.1% / 58.5% / 59.3% numbers)
+fig, ax = create_base_slide(5, "EDA Insight 1: Equipment Aging Past Month 9 Elevates Churn Risk",
+                            citation="Source: Company A Record.csv / Client.csv EDA (N=100,000; 300–420d window = 23,807 subs at 58.46% churn).")
 draw_card(ax, Rect(0.8, 1.2, 8.8, 6.2))
 embed_image(ax, 'figures/fig2_equipment_cliff.png', Rect(0.9, 1.3, 8.6, 6.0))
 draw_card(ax, Rect(9.9, 1.2, 5.3, 6.2))
-safe_text(ax, 10.2, 7.0, "EQUIPMENT LIFECYCLE DYNAMICS", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 10.2, 7.0, "EQUIPMENT LIFECYCLE FINDINGS", fontsize=11.5, fontweight='bold', color=PRIMARY, va='center')
 insights_s5 = [
-    ("The 300-420 Day Spike", "Churn accelerates from 37.4% at months 6-10 up to 58.5% at days 300-420 (peaking at ~59.8% in months 12-15)."),
-    ("Root Cause: Subsidy Expiry", "Standard carrier agreements and handset subsidy amortizations run 12 months; once expired, users become free agents [3]."),
-    ("The Passive Churn Trap", "Company A does not contact users prior to contract expiry, leaving them exposed to competitor port-in promotions."),
-    ("Operational Action Item", "Trigger automated, risk-gated handset renewal vouchers ($50) at Day 300 tied to a 12-month re-commitment.")
+    ("Post-9m Step-Up (+17.5 pp)", "Churn rises from 37.6% (6–9m) to 55.1% (9–12m), reaching 58.5% inside days 300–420 (23,807 users)."),
+    ("Persistent Aging Risk (59.3%)", "Unlike a one-time spike, churn stays above 53% past Month 12 and peaks at 59.3% for 26m+ devices."),
+    ("Commercial Implication", "Low-ARPU aging cohorts cannot support $50 subsidies; offers must be margin-gated or digital-only.")
 ]
-render_titled_bullets(ax, 10.2, 6.4, insights_s5, max_chars=42, title_fs=9.0, body_fs=7.8, title_gap=0.22, line_h=0.17, item_gap=0.22)
+render_titled_bullets(ax, 10.2, 6.35, insights_s5, max_chars=34, title_fs=10.0, body_fs=9.0, title_gap=0.25, line_h=0.21, item_gap=0.35)
 save_slide(pdf, fig, 5)
 
-# SLIDE 6: EDA FINDING 2
+# SLIDE 6: EDA 2
 fig, ax = create_base_slide(6, "EDA Insight 2: Pre-Churn Usage Velocity Decay (change_mou)",
                             citation="Source: Company A Record.csv EDA (N=100,000; change_mou = % change in MOU vs. prior 3-month average).")
 draw_card(ax, Rect(0.8, 1.2, 8.8, 6.2))
 embed_image(ax, 'figures/fig3_usage_decay.png', Rect(0.9, 1.3, 8.6, 6.0))
 draw_card(ax, Rect(9.9, 1.2, 5.3, 6.2))
-safe_text(ax, 10.2, 7.0, "USAGE DECAY AS AN EARLY WARNING", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 10.2, 7.0, "USAGE DECAY AS EARLY WARNING", fontsize=11.5, fontweight='bold', color=PRIMARY, va='center')
 insights_s6 = [
-    ("Behavioral Precursor", "Future churners experience an average -22.8% decline in minutes of use vs. prior 3-month baseline (vs -5.3% for stayers)."),
-    ("The Silent Churn Phenomenon", "Subscribers do not abruptly disconnect; they gradually migrate voice and data traffic to secondary SIMs weeks before cancelling."),
-    ("The 30-to-60 Day Window", "Usage decay appears in billing records 30 to 60 days before contract termination, providing an ideal intervention window."),
-    ("Intervention Strategy", "Flagging users with change_mou < -20% triggers automated care check-ins and plan right-sizing before cancellation.")
+    ("-22.8% Pre-Churn Drop", "Future churners show a -22.8% decline in minutes of use vs. -5.3% for retained customers."),
+    ("Silent SIM Migration", "Subscribers shift voice and data traffic to alternatives weeks before formally cancelling."),
+    ("Proactive CRM Trigger", "Flagging change_mou < -20% enables care outreach and tariff right-sizing 30–60 days early.")
 ]
-render_titled_bullets(ax, 10.2, 6.4, insights_s6, max_chars=42, title_fs=9.0, body_fs=7.8, title_gap=0.22, line_h=0.17, item_gap=0.22)
+render_titled_bullets(ax, 10.2, 6.35, insights_s6, max_chars=34, title_fs=10.0, body_fs=9.0, title_gap=0.25, line_h=0.21, item_gap=0.35)
 save_slide(pdf, fig, 6)
 
-# SLIDE 7: EDA FINDING 3
+# SLIDE 7: EDA 3
 fig, ax = create_base_slide(7, "EDA Insight 3: Revenue Asymmetry & Value-at-Risk (VaR)",
-                            citation="Sources: Company A Record.csv EDA; [5] Neslin et al. (2006) top-decile lift and value-based churn targeting.")
+                            citation="Sources: Company A Record.csv EDA; [6] Neslin et al. (2006) JMR value-based churn targeting.")
 draw_card(ax, Rect(0.8, 1.2, 8.8, 6.2))
 embed_image(ax, 'figures/fig1_revenue_deciles.png', Rect(0.9, 1.3, 8.6, 6.0))
 draw_card(ax, Rect(9.9, 1.2, 5.3, 6.2))
-safe_text(ax, 10.2, 7.0, "THE VALUE-AT-RISK THESIS", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 10.2, 7.0, "THE VALUE-AT-RISK THESIS", fontsize=11.5, fontweight='bold', color=PRIMARY, va='center')
 insights_s7 = [
-    ("Severe Revenue Concentration", "Decile 10 generates $157.87 ARPU (27.0% of revenue), while Decile 1 generates $15.23 (2.6%). Top 20% generate 42.3%."),
-    ("Uniform Churn Distribution", "Churn rates remain nearly flat across deciles (~47.5% - 54.1%). High-value subscribers defect at the same rate as low-value users."),
-    ("The Flaw of Blanket Retention", "Treating all churners equally wastes retention budget on $15/mo accounts while losing $158/mo accounts ($1,894/yr loss)."),
-    ("Core Solution: VaR Targeting", "Targeting top 20% VaR subscribers (VaR_i = P_i * ARPU_i) captures 42%+ of revenue exposure with high capital efficiency [5].")
+    ("Top 20% = 42.3% Billing", "Decile 10 averages $157.87/mo vs. Decile 1 at $15.23/mo—a 10x difference in account value."),
+    ("Uniform Churn (~48–54%)", "High-value accounts churn at virtually the same rate as bottom-decile accounts."),
+    ("VaR Prioritization", "Ranking by P(Churn) x ARPU lifts target churn from 48.4% (ARPU-only) to 57.5% at $115.97 ARPU [6].")
 ]
-render_titled_bullets(ax, 10.2, 6.4, insights_s7, max_chars=42, title_fs=9.0, body_fs=7.8, title_gap=0.22, line_h=0.17, item_gap=0.22)
+render_titled_bullets(ax, 10.2, 6.35, insights_s7, max_chars=34, title_fs=10.0, body_fs=9.0, title_gap=0.25, line_h=0.21, item_gap=0.35)
 save_slide(pdf, fig, 7)
 
 # SLIDE 8: ML ARCHITECTURE
-fig, ax = create_base_slide(8, "Machine Learning Architecture: Rigorous & Leakage-Free Design",
-                            citation="Sources: [5] Neslin et al. (2006); [6] Ke et al. (2017) LightGBM; [8] Pedregosa et al. (2011) Scikit-learn.")
+fig, ax = create_base_slide(8, "Machine Learning Architecture: Leakage-Free Pipeline & CV",
+                            citation="Sources: [6] Neslin et al. (2006); [7] Ke et al. (2017) LightGBM; [9] Pedregosa et al. (2011) Scikit-learn.")
 steps_s8 = [
-    ("1. DATA PREPARATION & SPLIT", "80/20 Stratified Partitioning",
-     ["• Merged relational tables: Client.csv + Record.csv on Customer_ID (100k rows x 100 features).",
-      "• Target: Binary churn flag (49.56% positive balance over 31–60d window).",
-      "• Stratified 80/20 Train/Test Split (80k train, 20k test) executed FIRST.",
-      "• Strict Leakage Prevention: All imputers and scalers fitted solely on Train partition [8]."]),
-    ("2. DOMAIN FEATURE ENGINEERING", f"{DS['n_features_engineered']} Leakage-Free Features",
-     [f"• 19 New Features ({DS['n_features_engineered']} total): Lifecycle cliffs, usage decay flags, and call failure rates.",
-      "• Yield Ratios: rev_per_mou and base_charge_ratio capture price-value sensitivity.",
-      "• Bill Shock: Flags high overage spikes (ovrrev_Mean > $10 & change_rev > 15%).",
-      "• Zero Leakage: var_score strictly excluded from model feature inputs."]),
-    ("3. EVALUATION METRIC ALIGNMENT", "Business-Aligned Scoring",
-     ["• ROC-AUC (Primary): Measures discrimination across all probability thresholds [5].",
-      "• PR-AUC: Evaluates precision-recall trade-off to minimize offer budget waste.",
-      "• Recall (Sensitivity): Crucial for identifying churners costing $1,400+/yr.",
-      "• Cutoff Optimization: Tuned for $45 cost vs retained lifetime value."])
+    ("1. LEAKAGE CONTROL", "Split Before Featurization",
+     ["• Stratified 80/20 split (80k train, 20k test) executed FIRST.",
+      "• Imputers, encoders, and scalers fitted strictly on Train [9].",
+      "• var_score excluded from inputs; applied post-scoring only."]),
+    ("2. FEATURE ENGINEERING", f"{DS['n_features_engineered']} Clean Features",
+     ["• Engineered 19 domain features (usage decay, bill shock, failure rates).",
+      "• Yield ratios rev_per_mou (#3) and base_charge_ratio (#7) drove lift.",
+      "• Zero post-churn or target leakage fields included."]),
+    ("3. VALIDATION DESIGN", "5-Fold CV + Hold-Out",
+     ["• 5-fold Stratified CV on Train confirms stability (0.6975 +/- 0.0048 AUC).",
+      "• Single hold-out split (N=20,000) used for final model comparison.",
+      "• Primary Metric: ROC-AUC & PR-AUC for rank-order VaR targeting [6]."])
 ]
-render_three_card_grid(ax, steps_s8, header_color=PRIMARY, item_spacing=0.24)
+render_three_card_grid(ax, steps_s8, header_color=PRIMARY, item_spacing=0.32)
 save_slide(pdf, fig, 8)
 
-# SLIDE 9: MODEL BENCHMARK
-fig, ax = create_base_slide(9, "Model Benchmarking: Champion Model Selection (Tuned LightGBM)",
-                            citation="Sources: Hold-out test evaluation (N=20,000); [6] Ke et al. (2017) LightGBM; [7] Chen & Guestrin (2016) XGBoost; [8] Scikit-learn.")
+# SLIDE 9: BENCHMARK (Honest naming + 5-fold CV + legible chart)
+fig, ax = create_base_slide(9, "Model Benchmarking: LightGBM Champion Selection",
+                            citation="Sources: Single 80/20 hold-out split (N=20,000) + 5-fold CV; [7] Ke et al. (2017); [8] Chen & Guestrin (2016); [9] Scikit-learn.")
 draw_card(ax, Rect(0.8, 1.2, 7.8, 6.2))
-safe_text(ax, 1.1, 7.0, "MULTI-MODEL EVALUATION BENCHMARK (TEST SET: N=20,000)", fontsize=10.5, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 1.1, 7.0, "HOLD-OUT TEST BENCHMARK (N=20,000)", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 
 headers = ['Model Architecture', 'Accuracy', 'ROC-AUC', 'F1-Score', 'Recall']
 col_x = [1.1, 4.0, 5.1, 6.2, 7.3]
 y_t = 6.4
-draw_card(ax, Rect(1.0, y_t - 0.15, 7.4, 0.45), bg='#F1F5F9', border='#CBD5E1')
+draw_card(ax, Rect(1.0, y_t - 0.15, 7.4, 0.48), bg='#F1F5F9', border='#CBD5E1')
 for h_text, cx in zip(headers, col_x):
-    safe_text(ax, cx, y_t + 0.08, h_text, fontsize=8.5, fontweight='bold', color=TEXT_MAIN, va='center')
+    safe_text(ax, cx, y_t + 0.08, h_text, fontsize=9.0, fontweight='bold', color=TEXT_MAIN, va='center')
 
 bench_rows = [
     ("Logistic Regression (Baseline)", '#FFFFFF', False),
     ("Random Forest Classifier", '#FFFFFF', False),
-    ("Tuned XGBoost Classifier", '#FFFFFF', False),
-    ("Tuned LightGBM (Champion)", '#EFF6FF', True),
-    ("Ensemble (LGBM + XGB)", '#F0FDF4', True),
+    ("XGBoost (Regularized)", '#FFFFFF', False),
+    ("LightGBM (Champion)", '#EFF6FF', True),
 ]
 for model_name, bg_r, highlight in bench_rows:
     m = BENCH[model_name]
-    y_t -= 0.52
-    draw_card(ax, Rect(1.0, y_t - 0.12, 7.4, 0.42), bg=bg_r, border=CARD_BORDER)
-    safe_text(ax, col_x[0], y_t + 0.08, model_name, fontsize=8.3, fontweight='bold' if highlight else 'normal', color=PRIMARY if 'Champion' in model_name else TEXT_MAIN, va='center')
-    safe_text(ax, col_x[1], y_t + 0.08, f"{m['Accuracy']:.2%}", fontsize=8.3, color=TEXT_MUTED, va='center')
-    safe_text(ax, col_x[2], y_t + 0.08, f"{m['ROC_AUC']:.4f}", fontsize=8.3, fontweight='bold', color=ACCENT_GREEN if highlight else TEXT_MUTED, va='center')
-    safe_text(ax, col_x[3], y_t + 0.08, f"{m['F1_Score']:.4f}", fontsize=8.3, color=TEXT_MUTED, va='center')
-    safe_text(ax, col_x[4], y_t + 0.08, f"{m['Recall']:.2%}", fontsize=8.3, color=TEXT_MUTED, va='center')
+    y_t -= 0.62
+    draw_card(ax, Rect(1.0, y_t - 0.14, 7.4, 0.48), bg=bg_r, border=CARD_BORDER)
+    safe_text(ax, col_x[0], y_t + 0.10, model_name, fontsize=9.0, fontweight='bold' if highlight else 'normal', color=PRIMARY if highlight else TEXT_MAIN, va='center')
+    safe_text(ax, col_x[1], y_t + 0.10, f"{m['Accuracy']:.2%}", fontsize=9.0, color=TEXT_MUTED, va='center')
+    safe_text(ax, col_x[2], y_t + 0.10, f"{m['ROC_AUC']:.4f}", fontsize=9.0, fontweight='bold', color=ACCENT_GREEN if highlight else TEXT_MUTED, va='center')
+    safe_text(ax, col_x[3], y_t + 0.10, f"{m['F1_Score']:.4f}", fontsize=9.0, color=TEXT_MUTED, va='center')
+    safe_text(ax, col_x[4], y_t + 0.10, f"{m['Recall']:.2%}", fontsize=9.0, color=TEXT_MUTED, va='center')
 
-draw_card(ax, Rect(1.0, 1.40, 7.4, 2.05), bg='#F8FAFC', border='#E2E8F0', radius=0.1)
-safe_text(ax, 1.2, 3.18, "CHAMPION SELECTION: TUNED LIGHTGBM (+ ENSEMBLE)", fontsize=9, fontweight='bold', color=PRIMARY, va='center')
+draw_card(ax, Rect(1.0, 1.40, 7.4, 2.25), bg='#F8FAFC', border='#E2E8F0', radius=0.1)
+safe_text(ax, 1.2, 3.35, "CHAMPION RATIONALE: LIGHTGBM (REGULARIZED)", fontsize=9.5, fontweight='bold', color=PRIMARY, va='center')
 champ_bullets = [
-    f"• Tuning Lift: {DS['n_features_engineered']} features + regularized LightGBM raised AUC to {lgb['ROC_AUC']:.4f} (PR-AUC {lgb['PR_AUC']:.4f}).",
-    f"• Ensemble Boost: 60/40 LGBM+XGB blend reaches {ens['ROC_AUC']:.4f} ROC-AUC and {ens['Recall']:.2%} Recall.",
-    "• Production Fit: Tuned LightGBM offers sub-5ms inference latency for real-time CRM [6]."
+    f"• 5-Fold CV Stability: {CV['lgbm_cv_mean_auc']:.4f} +/- {CV['lgbm_cv_std_auc']:.4f} ROC-AUC across folds.",
+    f"• Hold-Out Performance: {lgb['ROC_AUC']:.4f} ROC-AUC, {lgb['PR_AUC']:.4f} PR-AUC, {lgb['Recall']:.1%} Recall.",
+    "• Actionable Lift: Lifts target VaR churn from 48.4% (ARPU-only) to 57.5%."
 ]
-render_bullet_block(ax, 1.2, 2.85, champ_bullets, max_chars=60, fontsize=7.6, color=TEXT_MUTED, line_spacing=0.17, item_spacing=0.14)
+render_bullet_block(ax, 1.2, 2.98, champ_bullets, max_chars=56, fontsize=8.4, color=TEXT_MUTED, line_spacing=0.20, item_spacing=0.18)
 
 draw_card(ax, Rect(8.9, 1.2, 6.3, 6.2))
 embed_image(ax, 'figures/fig4_model_evaluation.png', Rect(9.0, 1.3, 6.1, 6.0))
 save_slide(pdf, fig, 9)
 
 # SLIDE 10: EXPLAINABILITY
-fig, ax = create_base_slide(10, "Model Explainability: Identifying the Levers That Drive Churn",
-                            citation="Sources: Tuned LightGBM split-importance attribution; [4] Verbeke et al. (2012) comprehensible churn rules.")
+fig, ax = create_base_slide(10, "Model Explainability: Top Behavioral & Pricing Drivers",
+                            citation="Sources: LightGBM split attribution; [5] Verbeke et al. (2012) IEEE TKDE comprehensible churn modeling.")
 draw_card(ax, Rect(0.8, 1.2, 8.8, 6.2))
 embed_image(ax, 'figures/fig5_feature_importance.png', Rect(0.9, 1.3, 8.6, 6.0))
 draw_card(ax, Rect(9.9, 1.2, 5.3, 6.2))
-safe_text(ax, 10.2, 7.0, "INTERPRETABLE CHURN DRIVERS", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 10.2, 7.0, "ACTIONABLE BUSINESS LEVERS", fontsize=11.5, fontweight='bold', color=PRIMARY, va='center')
 drivers = [
-    ("change_mou & change_rev (#1 & #2)", "Usage and billing momentum are the strongest predictors of silent disengagement. Lever: Proactive tariff optimization."),
-    ("rev_per_mou (#3 Engineered Feature)", "Effective price yield per minute reveals value-for-money friction. Lever: Targeted loyalty plan right-sizing."),
-    ("totmrc_Mean & base_charge_ratio (#4 & #7)", "Fixed monthly charge burden relative to total bill drives plan switching. Lever: Custom bundle discounts."),
-    ("eqpdays & months (#8 & #5)", "Handset age and tenure milestones capture the 1-year upgrade cliff. Lever: Day-300 renewal voucher."),
-    ("hnd_price & crclscod (#12 & #11)", "Device tier and credit profile inform risk-gated subsidy eligibility [4].")
+    ("Usage & Bill Momentum (#1, #2)", "change_mou and change_rev capture silent disengagement 30–60 days before exit."),
+    ("Effective Yield (#3, #7)", "Engineered rev_per_mou and base_charge_ratio signal tariff mismatch / overage shock."),
+    ("Equipment Age & Tenure (#8, #5)", "eqpdays and months confirm post-Month-9 aging churn elevation."),
+    ("Device Tier & Credit (#12, #11)", "hnd_price and crclscod guide risk-gated subsidy eligibility [5].")
 ]
-render_titled_bullets(ax, 10.2, 6.4, drivers, max_chars=42, title_fs=8.8, body_fs=7.6, title_gap=0.22, line_h=0.16, item_gap=0.18)
+render_titled_bullets(ax, 10.2, 6.35, drivers, max_chars=34, title_fs=9.8, body_fs=8.8, title_gap=0.24, line_h=0.20, item_gap=0.28)
 save_slide(pdf, fig, 10)
 
-# SLIDE 11: STRATEGIC PILLAR 1 (VERIFIED CODE NUMBERS)
-fig, ax = create_base_slide(11, "Strategic Pillar 1: Proactive Handset Upgrade & Contract Renewal Engine",
-                            citation="Sources: Company A eqpdays simulation (non-overlapping with Pillar 2, P>=0.50); [3] Analysys Mason (2023); [2] McKinsey (2022).")
+# SLIDE 11: STRATEGIC PILLAR 1 (Honest Margin Analysis + Redesign)
+fig, ax = create_base_slide(11, "Strategic Pillar 1: Why $50 Hardware Vouchers Fail & Digital Redesign",
+                            citation="Sources: Company A non-overlapping cliff cohort (eqpdays 300–420, P>=0.50); PoC assumptions: 25% save rate, 50% margin.")
 sol1_cards = [
-    ("TARGET AUDIENCE", "Days 300–420 Cliff (De-Duplicated)",
-     [f"• Cohort Size: {P1['target_subs']:,} subscribers/yr in Days 300–420 cliff (excluding Pillar 2 Top 20% VaR).",
-      f"• Empirical Churn Risk: {P1['target_churn']:.2%} ({P1['expected_churners']:,} expected churners); Mean ARPU ${P1['target_arpu']:.2f}/mo.",
-      "• Risk Gating: Restricted to predicted churn probability >= 0.50 to avoid subsidizing organic renewers."]),
-    ("INTERVENTION MECHANISM", "Proactive Device Renewal Offer",
-     ["• Automated CRM Trigger: Triggered dynamically at equipment day 300 [3].",
-      f"• Value Offer: ${P1['offer_cost_per_sub']:.0f} device subsidy / upgrade credit toward a modern 5G device.",
-      "• Commitment: Requires a 12-month re-contract.",
-      "• Credit Safeguard: Restricted to positive payment standing to prevent default."]),
-    ("VERIFIED BUSINESS IMPACT", "Defending the Handset Cliff",
-     [f"• Campaign Cost: ${P1['campaign_cost']:,.0f} (${P1['offer_cost_per_sub']:.0f}/user across {P1['target_subs']:,} subs).",
-      f"• Conservative Save Rate: {P1['save_rate']:.0%} [2] -> {P1['saved_accounts']:,} accounts retained.",
-      f"• Gross Preserved Revenue: ${P1['gross_preserved']:,.0f}/yr.",
-      f"• Net Benefit (Gross): +${P1['net_profit_gross']:,.0f}/yr ({P1['roi_gross']:.2f}x Gross ROI)."])
+    ("TARGET AUDIENCE", "Cliff Cohort (De-Duplicated)",
+     [f"• Size: {P1_50['target_subs']:,} users/yr in Days 300–420 (excl. Pillar 2).",
+      f"• Profile: {P1_50['target_churn']:.1%} churn, but low ARPU (${P1_50['target_arpu']:.2f}/mo).",
+      "• Risk Gate: Restricted to P(Churn) >= 0.50."]),
+    ("UNIT-ECONOMICS AUDIT", "$50 Voucher Destroys Value",
+     [f"• Cost: ${P1_50['campaign_cost']:,.0f} ($50/sub) -> Gross ${P1_50['gross_preserved']:,.0f}.",
+      f"• At 50% Margin: Margin contribution = ${P1_50['gross_preserved']*0.5:,.0f}.",
+      f"• Net Margin-Adj Loss: -${abs(P1_50['margin_adj_net']):,.0f} (Break-even: {P1_50['breakeven_save_rate']:.1%})."]),
+    ("REDESIGNED SOLUTION", "<=$20 Digital-Only Credit",
+     [f"• Cut Cost to $20/sub (${P1_20['campaign_cost']:,.0f} total) via SMS/app.",
+      f"• At 50% Margin: +${P1_20['margin_adj_net']:,.0f} Net Lift ({P1_20['roi_margin_adj']:.2f}x ROI).",
+      f"• Break-even drops from {P1_50['breakeven_save_rate']:.1%} to {P1_20['breakeven_save_rate']:.1%}."])
 ]
-render_three_card_grid(ax, sol1_cards, header_color=SECONDARY, item_spacing=0.22)
+render_three_card_grid(ax, sol1_cards, header_color=ACCENT_AMBER, item_spacing=0.30)
 save_slide(pdf, fig, 11)
 
-# SLIDE 12: STRATEGIC PILLAR 2 (VERIFIED CODE NUMBERS)
-fig, ax = create_base_slide(12, "Strategic Pillar 2: Value-at-Risk (VaR) VIP Customer Retention",
-                            citation="Sources: Company A Ensemble VaR simulation; [2] McKinsey (2022) save-rate benchmarks; [5] Neslin et al. (2006).")
+# SLIDE 12: STRATEGIC PILLAR 2 (Primary Recommendation)
+fig, ax = create_base_slide(12, "Strategic Pillar 2 (Primary): Value-at-Risk VIP Retention",
+                            citation="Sources: Company A Top 20% VaR simulation; [3] McKinsey Telecom Insights; [6] Neslin et al. (2006) JMR.")
 sol2_cards = [
     ("TARGET AUDIENCE", "Top 20% VaR Subscribers",
-     [f"• Cohort Size: {P2['target_subs']:,} highest-value subscribers identified via VaR_i = P_i * ARPU_i [5].",
-      f"• Cohort Profile: Mean ARPU of ${P2['target_arpu']:.2f}/mo (~2x fleet avg); {P2['target_churn']:.2%} empirical churn.",
-      f"• Revenue Exposure: ${P2['target_subs']*P2['target_arpu']*12/1e6:.1f}M in annualized billing concentration."]),
-    ("INTERVENTION MECHANISM", "High-Touch Care & Optimization",
-     ["• Early Warning Trigger: change_mou < -20% or ensemble risk score > 0.65.",
-      "• Plan Right-Sizing: Proactively adjust plan tiers to eliminate recurring overages and bill shock.",
-      "• Priority VIP Support: Direct escalation routing to senior retention agents."]),
-    ("VERIFIED BUSINESS IMPACT", "High-Value Capital Efficiency",
-     [f"• Intervention Cost: ${P2['offer_cost_per_sub']:.2f} avg cost (${P2['campaign_cost']:,.0f} total).",
-      f"• Target Save Rate: Conservative {P2['save_rate']:.0%} save rate [2].",
-      f"• Retained Subscribers: {P2['saved_accounts']:,} high-value accounts saved.",
-      f"• Preserved Revenue: ${P2['gross_preserved']/1e6:.2f}M gross (+${P2['net_profit_gross']/1e6:.2f}M net / {P2['roi_gross']:.2f}x ROI; +${P2['margin_adj_net']/1e6:.2f}M margin-adj)."])
+     [f"• Size: {P2['target_subs']:,} high-value users via VaR = P(Churn) x ARPU [6].",
+      f"• Profile: ${P2['target_arpu']:.2f}/mo ARPU (~2x avg); {P2['target_churn']:.1%} churn.",
+      "• Model Lift: +9.1 pp churn concentration over ARPU-only ranking."]),
+    ("INTERVENTION", "Proactive Right-Sizing & Care",
+     ["• Early Trigger: change_mou < -20% or top 20% VaR rank.",
+      "• Tariff Optimization: Eliminate recurring overage bill shock [3].",
+      "• Senior Care Routing: Priority resolution for service friction."]),
+    ("MARGIN-ADJUSTED ROI", "High-Confidence Value Creation",
+     [f"• Cost: ${P2['campaign_cost']:,.0f} ($45/sub) | Gross: ${P2['gross_preserved']/1e6:.2f}M ({P2['saved_accounts']:,} saves).",
+      f"• 50% Margin Net Lift: +${P2['margin_adj_net']/1e6:.2f}M/yr ({P2['roi_margin_adj']:.2f}x ROI).",
+      f"• Break-Even Save Rate: Just {P2['breakeven_save_rate']:.1%} ({P2['payback_months']:.1f}mo payback)."])
 ]
-render_three_card_grid(ax, sol2_cards, header_color=PRIMARY, item_spacing=0.24)
+render_three_card_grid(ax, sol2_cards, header_color=PRIMARY, item_spacing=0.30)
 save_slide(pdf, fig, 12)
 
-# SLIDE 13: BUSINESS CASE & PROFIT CURVE
-fig, ax = create_base_slide(13, "Business Case: Quantified Financial Impact & Cutoff Optimization",
-                            citation="Sources: Company A Profit Curve Simulation (N=20,000 test scaled to 100k); [2] McKinsey (2022); [5] Neslin et al. (2006).")
-draw_card(ax, Rect(0.8, 1.2, 8.8, 6.2))
-embed_image(ax, 'figures/fig7_profit_curve.png', Rect(0.9, 1.3, 8.6, 6.0))
-draw_card(ax, Rect(9.9, 1.2, 5.3, 6.2))
-safe_text(ax, 10.2, 7.0, "CAMPAIGN FINANCIAL SUMMARY", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
+# SLIDE 13: BUSINESS CASE & SENSITIVITY TABLE
+fig, ax = create_base_slide(13, "Financial Case: 50% Margin Basis, Sensitivity & Combined Impact",
+                            citation="Sources: Company A Profit Simulation (N=20,000 test scaled to 100k); PoC assumptions: 25% save rate, 50% telecom operating margin.")
+draw_card(ax, Rect(0.8, 1.2, 8.2, 6.2))
+embed_image(ax, 'figures/fig7_profit_curve.png', Rect(0.9, 1.3, 8.0, 6.0))
 
-draw_kpi_badge(ax, Rect(10.2, 5.1, 2.3, 1.6), "Targeted Cohort", f"{P2['target_subs']:,}", "Top 20% VaR Users", PRIMARY)
-draw_kpi_badge(ax, Rect(12.7, 5.1, 2.3, 1.6), "Campaign Cost", f"${P2['campaign_cost']/1e3:.0f}K", f"${P2['offer_cost_per_sub']:.0f}/Targeted User", ACCENT_AMBER)
-draw_kpi_badge(ax, Rect(10.2, 3.3, 2.3, 1.6), "Gross Preserved", f"${P2['gross_preserved']/1e6:.2f}M", f"{P2['saved_accounts']:,} Accounts Saved", ACCENT_GREEN)
-draw_kpi_badge(ax, Rect(12.7, 3.3, 2.3, 1.6), "Net Profit Lift", f"+${P2['net_profit_gross']/1e6:.2f}M", f"{P2['roi_gross']:.2f}x Gross ROI", ACCENT_GREEN)
+draw_card(ax, Rect(9.3, 1.2, 5.9, 6.2))
+safe_text(ax, 9.6, 7.0, "MARGIN-ADJUSTED FINANCIAL SUMMARY", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 
-draw_card(ax, Rect(10.2, 1.35, 4.8, 1.75), bg='#F8FAFC', border='#E2E8F0', radius=0.1)
-safe_text(ax, 10.4, 2.85, "CUTOFF & MARGIN-ADJUSTED RETURNS", fontsize=8.0, fontweight='bold', color=TEXT_MAIN, va='center')
-c10, c20, c30 = CUTOFFS[10], CUTOFFS[20], CUTOFFS[30]
-sens_text = (
-    f"• Top 10% VaR: ${c10['gross_preserved_m']:.2f}M Gross | +${c10['net_profit_gross_m']:.2f}M Net ({c10['roi_multiple']:.2f}x ROI)\n"
-    f"• Top 20% VaR (Policy): ${c20['gross_preserved_m']:.2f}M Gross | +${c20['net_profit_gross_m']:.2f}M Net ({c20['roi_multiple']:.2f}x ROI)\n"
-    f"• Top 30% VaR: ${c30['gross_preserved_m']:.2f}M Gross | +${c30['net_profit_gross_m']:.2f}M Net ({c30['roi_multiple']:.2f}x ROI)\n"
-    f"• Combined (P1+P2) Gross: ${(P1['gross_preserved']+P2['gross_preserved'])/1e6:.2f}M | Net: +${(P1['net_profit_gross']+P2['net_profit_gross'])/1e6:.2f}M"
-)
-safe_text(ax, 10.4, 2.22, sens_text, fontsize=6.7, color=TEXT_MUTED, va='center', linespacing=1.2)
-safe_text(ax, 10.4, 1.58, f"* At 50% contribution margin, Pillar 2 Net Economic Lift is\n  +${P2['margin_adj_net']/1e6:.2f}M/yr (2.22x margin-adj ROI; {P2['payback_months']:.1f}mo payback).", fontsize=6.7, color=PRIMARY, fontweight='bold', va='center', linespacing=1.2)
+draw_kpi_badge(ax, Rect(9.6, 5.2, 2.5, 1.5), "Pillar 2 Net (50% Mgn)", f"+${P2['margin_adj_net']/1e6:.2f}M", f"2.22x ROI | BE: {P2['breakeven_save_rate']:.1%}", ACCENT_GREEN)
+draw_kpi_badge(ax, Rect(12.4, 5.2, 2.5, 1.5), "P1 ($50 vs $20)", f"-${abs(P1_50['margin_adj_net'])/1e3:.0f}K / +${P1_20['margin_adj_net']/1e3:.0f}K", "Combined: $0.95M / $1.31M", ACCENT_AMBER)
+
+# Sensitivity Matrix Table inside right card
+safe_text(ax, 9.6, 4.75, "SAVE-RATE SENSITIVITY (50% CONTRIBUTION MARGIN)", fontsize=8.8, fontweight='bold', color=PRIMARY, va='center')
+t_headers = ['Save Rate', 'P2 Gross', 'P2 Net (50%)', 'P1($50) Net', 'P1($20) Net']
+t_cols = [9.65, 10.65, 11.75, 12.95, 14.05]
+ty = 4.35
+draw_card(ax, Rect(9.55, ty - 0.14, 5.4, 0.36), bg='#F1F5F9', border='#CBD5E1')
+for th, tx in zip(t_headers, t_cols):
+    safe_text(ax, tx, ty + 0.04, th, fontsize=7.3, fontweight='bold', color=TEXT_MAIN, va='center')
+
+for row in SENS:
+    ty -= 0.45
+    is_base = abs(row['save_rate'] - 0.25) < 0.01
+    draw_card(ax, Rect(9.55, ty - 0.14, 5.4, 0.36), bg='#ECFDF5' if is_base else '#FFFFFF', border=CARD_BORDER)
+    safe_text(ax, t_cols[0], ty + 0.04, f"{row['save_rate']:.0%}", fontsize=7.6, fontweight='bold' if is_base else 'normal', color=TEXT_MAIN, va='center')
+    safe_text(ax, t_cols[1], ty + 0.04, f"${row['p2_gross_m']:.2f}M", fontsize=7.6, color=TEXT_MUTED, va='center')
+    safe_text(ax, t_cols[2], ty + 0.04, f"${row['p2_margin_net_m']:+.2f}M", fontsize=7.6, fontweight='bold', color=ACCENT_GREEN if row['p2_margin_net_m'] >= 0 else ACCENT_RED, va='center')
+    safe_text(ax, t_cols[3], ty + 0.04, f"${row['p1_50_margin_net_m']:+.2f}M", fontsize=7.6, color=ACCENT_GREEN if row['p1_50_margin_net_m'] >= 0 else ACCENT_RED, va='center')
+    safe_text(ax, t_cols[4], ty + 0.04, f"${row['p1_20_margin_net_m']:+.2f}M", fontsize=7.6, color=ACCENT_GREEN if row['p1_20_margin_net_m'] >= 0 else ACCENT_RED, va='center')
+
+draw_card(ax, Rect(9.55, 1.40, 5.4, 0.90), bg='#F8FAFC', border='#E2E8F0', radius=0.08)
+safe_text(ax, 9.7, 2.02, "KEY TAKEAWAY FOR CFO", fontsize=8.0, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 9.7, 1.68, "Pillar 2 stays profitable down to an 11.2% save rate (+$0.30M at 15%).\nDeploy Pillar 2 first; pilot Pillar 1 ONLY via <=$20 digital credit.", fontsize=7.3, color=TEXT_MUTED, va='center', linespacing=1.2)
 save_slide(pdf, fig, 13)
 
-# SLIDE 14: IMPLEMENTATION ROADMAP
-fig, ax = create_base_slide(14, "Implementation Roadmap: 180-Day PoC-to-Production Rollout",
-                            citation="Sources: Enterprise ML deployment framework; [2] McKinsey (2022) A/B testing & closed-loop CRM guidelines.")
+# SLIDE 14: ROADMAP
+fig, ax = create_base_slide(14, "Implementation Roadmap: 180-Day Controlled Rollout",
+                            citation="Sources: Enterprise CRM deployment design; [3] McKinsey Telecom Base Management Guidelines.")
 phases = [
-    ("PHASE 1: DAYS 1 - 60", "Architecture & Pilot",
-     ["• Data Engineering: Batch pipeline connecting billing telemetry to LightGBM scoring.",
-      "• Controlled Pilot: Launch 2,000-subscriber trial on Top VaR segment.",
-      "• Success Criteria: Validate pipeline latency, calibration, and contact rates."]),
-    ("PHASE 2: DAYS 61 - 120", "A/B Testing & Tuning",
-     ["• Randomized Trial: 50/50 treatment vs holdout split on eligible cliff and decay cohorts [2].",
-      "• Offer Calibration: Test $40 vs $50 device renewal vouchers across SMS and care outreach.",
-      "• Success Criteria: Statistically significant lift in 60-day subscriber retention."]),
-    ("PHASE 3: DAYS 121 - 180", "Full Enterprise Scaling",
-     ["• CRM Integration: Direct API integration to agent desktops and digital outreach suites.",
-      "• Closed-Loop Retraining: Monthly model retraining incorporating campaign response data.",
-      "• Executive Dashboard: Real-time tracking of preserved ARPU and net campaign ROI."])
+    ("PHASE 1: DAYS 1–60", "Pilot & Calibration",
+     ["• Deploy batch LightGBM scoring on billing telemetry.",
+      "• Run 2,000-user randomized pilot on Top 20% VaR.",
+      "• Measure real save rate against 11.2% break-even."]),
+    ("PHASE 2: DAYS 61–120", "A/B Test & Offer Tuning",
+     ["• 50/50 holdout RCT to verify incremental uplift [3].",
+      "• Test <=$20 digital credits on Pillar 1 cliff cohort.",
+      "• Gate out low-ARPU hardware subsidies."]),
+    ("PHASE 3: DAYS 121–180", "Production Scaling",
+     ["• Integrate scores directly into agent CRM desktops.",
+      "• Monthly retraining to monitor drift and calibration.",
+      "• Track realized margin-adjusted ROI weekly."])
 ]
-render_three_card_grid(ax, phases, header_color=PRIMARY, y=2.4, h=5.0, item_spacing=0.22)
+render_three_card_grid(ax, phases, header_color=PRIMARY, y=2.4, h=5.0, item_spacing=0.30)
 draw_card(ax, Rect(0.8, 1.2, 14.4, 1.0), bg='#FFFBEB', border='#FDE68A', radius=0.1)
-safe_text(ax, 1.1, 1.85, "GOVERNANCE & RISK MITIGATION", fontsize=8.5, fontweight='bold', color='#92400E', va='center')
-safe_text(ax, 1.1, 1.5, "• Cannibalization Risk: Safeguarded by strict eligibility criteria (only users with predicted churn probability >= 0.50 qualify).\n• Opt-Out & Contact Fatigue: Multi-channel outreach capped at 2 touches per 60-day window across SMS and email channels.", fontsize=7.6, color='#78350F', va='center', linespacing=1.2)
+safe_text(ax, 1.1, 1.85, "RISK MITIGATION & UPLIFT DISCIPLINE", fontsize=9.0, fontweight='bold', color='#92400E', va='center')
+safe_text(ax, 1.1, 1.48, "• Holdout Control Group: Mandatory 10% randomized holdout prevents paying incentives to organic stayers ('sleeping dogs').\n• Contact Cap: Max 2 touches per 60-day window across digital and agent channels.", fontsize=8.4, color='#78350F', va='center', linespacing=1.2)
 save_slide(pdf, fig, 14)
 
 # SLIDE 15: REFERENCES & DISCLOSURES
-fig, ax = create_base_slide(15, "References, External Literature & AI Methodology Statement")
+fig, ax = create_base_slide(15, "References, Verifiable Sources & AI Methodology Disclosure")
 draw_card(ax, Rect(0.8, 1.2, 7.0, 6.2))
-safe_text(ax, 1.1, 7.0, "ACADEMIC & INDUSTRY LITERATURE CITATIONS", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 1.1, 7.0, "VERIFIABLE LITERATURE & INDUSTRY CITATIONS", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 lit_items = [
-    ("1. Bain & Company (2023)", "'Preserving Mobile Subscriber Lifetime Value in Saturated Markets.' Bain Global Telecom Practice Research."),
-    ("2. McKinsey & Company (2022)", "'The Growth Engine: Data-Driven Telecom Retention Strategies.' McKinsey Digital Insights."),
-    ("3. Analysys Mason (2023)", "'Global Wireless Churn Metrics & Handset Replacement Cycles.' Telecom Operator Analysis Series."),
-    ("4. Verbeke, W., Martens, D., Mues, C., & Baesens, B. (2012)", "'Building comprehensible customer churn prediction models.' IEEE TKDE, 24(12), 2192-2204."),
-    ("5. Neslin, S. A., Gupta, S., Kamakura, W., Lu, J., & Mason, C. H. (2006)", "'Defection Detection: Measuring Predictive Accuracy of Churn Models.' JMR, 43(2), 204-211.")
+    ("[1] Reichheld & Sasser (1990)", "Zero Defections: Quality Comes to Services. Harvard Business Review, 68(5), 105–111."),
+    ("[2] Gallo, A. (2014)", "The Value of Keeping the Right Customers. Harvard Business Review (5x–25x CAC vs retention)."),
+    ("[3] McKinsey & Company", "Telecom Analytics & Base Management Insights (up to 15% churn reduction)."),
+    ("[4] Verizon Investor Reports (2024–25)", "Quarterly Operational Metrics (~0.8%–1.1% monthly US postpaid phone churn)."),
+    ("[5] Verbeke et al. (2012) & [6] Neslin et al. (2006)", "IEEE TKDE 24(12) comprehensible churn models; JMR 43(2) top-decile lift.")
 ]
-render_titled_bullets(ax, 1.1, 6.45, lit_items, max_chars=48, title_fs=8.5, body_fs=7.3, title_gap=0.20, line_h=0.15, item_gap=0.14)
+render_titled_bullets(ax, 1.1, 6.45, lit_items, max_chars=48, title_fs=8.8, body_fs=7.6, title_gap=0.20, line_h=0.16, item_gap=0.16)
 
 draw_card(ax, Rect(8.1, 1.2, 7.1, 6.2))
-safe_text(ax, 8.4, 7.0, "METHODOLOGY, SOFTWARE & GENERATIVE AI DISCLOSURE", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 8.4, 7.0, "SOFTWARE LIBRARIES & GENERATIVE AI DISCLOSURE", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 methods = [
-    ("Machine Learning & Analytics Libraries",
-     "• [6] LightGBM: Ke et al. (2017) NeurIPS 30.\n• [7] XGBoost: Chen & Guestrin (2016) ACM SIGKDD.\n• [8] Scikit-learn: Pedregosa et al. (2011) JMLR 12.\n• [9] Pandas: McKinney (2010) SciPy 2010."),
+    ("Open-Source ML & Data Libraries",
+     "[7] LightGBM: Ke et al. (2017) NeurIPS 30. | [8] XGBoost: Chen & Guestrin (2016) KDD.\n[9] Scikit-learn: Pedregosa et al. (2011) JMLR 12. | [10] Pandas: McKinney (2010) SciPy."),
     ("Generative AI Usage Disclosure (Omnicampus Compliance)",
-     "Generative AI (Google Gemini / Antigravity IDE Agent) assisted with analytical structuring, Python script refactoring, and slide rendering. All ML training, tuning, and financial simulations were reproducibly executed on Company A's raw dataset in DiwakarVenkat.ipynb.\nRepo: https://github.com/Diva143V/Final-Assignment"),
-    ("Submission Author Verification",
-     "• Omnicampus Account: DiwakarVenkat\n• Submitted Notebook: DiwakarVenkat.ipynb\n• Submitted Presentation: DiwakarVenkat.pdf")
+     "Generative AI (Google Gemini / Antigravity IDE Agent) assisted with structuring, refactoring, and slide rendering. All ML training, 5-fold CV, and sensitivity math ran reproducibly in DiwakarVenkat.ipynb.\nRepo: https://github.com/Diva143V/Final-Assignment"),
+    ("Submission Package Verification",
+     "• Omnicampus Account: DiwakarVenkat\n• Files: DiwakarVenkat.pdf (15 slides) | DiwakarVenkat.ipynb | DiwakarVenkat_references.txt")
 ]
-render_titled_bullets(ax, 8.4, 6.45, methods, max_chars=48, title_fs=8.5, body_fs=7.3, title_gap=0.22, line_h=0.16, item_gap=0.18)
+render_titled_bullets(ax, 8.4, 6.45, methods, max_chars=48, title_fs=8.8, body_fs=7.6, title_gap=0.22, line_h=0.17, item_gap=0.20)
 save_slide(pdf, fig, 15)
 
 pdf.close()
