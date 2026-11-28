@@ -26,17 +26,17 @@ SENS = METRICS['sensitivity_matrix']
 
 FIG_W, FIG_H, DPI = 16, 9, 180
 
-BG_COLOR = '#F8FAFC'
-TEXT_MAIN = '#0F172A'
-TEXT_MUTED = '#475569'
-TEXT_LIGHT = '#94A3B8'
-PRIMARY = '#1E3A8A'
-SECONDARY = '#2563EB'
-ACCENT_GREEN = '#059669'
-ACCENT_RED = '#DC2626'
-ACCENT_AMBER = '#D97706'
+BG_COLOR = '#FAF9F6'
+TEXT_MAIN = '#1C1917'
+TEXT_MUTED = '#57534E'
+TEXT_LIGHT = '#78716C'
+PRIMARY = '#1E3A5F'
+SECONDARY = '#3B5B84'
+ACCENT_GREEN = '#276749'
+ACCENT_RED = '#9B2C2C'
+ACCENT_AMBER = '#8C5A1E'
 CARD_BG = '#FFFFFF'
-CARD_BORDER = '#E2E8F0'
+CARD_BORDER = '#E5E7EB'
 
 Rect = namedtuple('Rect', ['x', 'y', 'w', 'h'])
 
@@ -46,6 +46,11 @@ BULLET_PREFIX_MAP = {
     '- ': ('- ', 0, '  '),
     '* ': ('* ', 0, '  '),
 }
+
+
+def fmt_signed_m(val):
+    sign = '+' if val >= 0 else '-'
+    return f"{sign}${abs(val):.2f}M"
 
 
 def wrap_text(text, max_chars):
@@ -87,10 +92,10 @@ def draw_card(ax, rect, bg=CARD_BG, border=CARD_BORDER, lw=1.2, radius=0.15):
     ax.add_patch(box)
 
 
-def draw_kpi_badge(ax, rect, title, value, subtitle="", val_color=PRIMARY, bg='#F1F5F9', border=CARD_BORDER):
-    draw_card(ax, rect, bg=bg, border=border, lw=1.0)
-    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.74, title.upper(), fontsize=8.5, fontweight='bold', color=TEXT_MUTED, ha='center', va='center', zorder=2)
-    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.44, value, fontsize=18, fontweight='bold', color=val_color, ha='center', va='center', zorder=2)
+def draw_kpi_badge(ax, rect, title, value, subtitle="", val_color=PRIMARY, bg='#F5F5F4', border=CARD_BORDER):
+    draw_card(ax, rect, bg=bg, border=border, lw=0.9, radius=0.08)
+    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.74, title.upper(), fontsize=8.3, fontweight='bold', color=TEXT_MUTED, ha='center', va='center', zorder=2)
+    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.44, value, fontsize=17.5, fontweight='bold', color=val_color, ha='center', va='center', zorder=2)
     if subtitle:
         safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h * 0.17, subtitle, fontsize=7.8, color=TEXT_MUTED, ha='center', va='center', zorder=2)
 
@@ -121,14 +126,15 @@ def render_titled_bullets(ax, x, y_start, items, max_chars=36, title_fs=10.2, bo
         curr_y -= (title_gap + 0.06 + num_lines * line_h + item_gap)
 
 
-def render_three_card_grid(ax, cards, header_color=PRIMARY, y=1.3, h=6.1, item_spacing=0.28):
+def render_three_card_grid(ax, cards, header_color=PRIMARY, y=2.1, h=5.0, item_spacing=0.30):
     for idx, (title, subtitle, points) in enumerate(cards):
         rect = Rect(0.8 + idx * 4.9, y, 4.65, h)
-        draw_card(ax, rect, bg=CARD_BG, border=CARD_BORDER, radius=0.15)
-        draw_card(ax, Rect(rect.x, rect.y + rect.h - 0.72, rect.w, 0.72), bg=header_color, border=header_color, radius=0.15)
-        safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h - 0.36, title, fontsize=10.0, fontweight='bold', color='#FFFFFF', ha='center', va='center')
-        safe_text(ax, rect.x + 0.28, rect.y + rect.h - 1.10, subtitle, fontsize=11.5, fontweight='bold', color=TEXT_MAIN, va='center')
-        render_bullet_block(ax, rect.x + 0.28, rect.y + rect.h - 1.55, points, max_chars=34, fontsize=9.2, color=TEXT_MUTED, line_spacing=0.22, item_spacing=item_spacing)
+        draw_card(ax, rect, bg=CARD_BG, border=CARD_BORDER, lw=1.0, radius=0.08)
+        ax.plot([rect.x + 0.08, rect.x + rect.w - 0.08], [rect.y + rect.h - 0.02, rect.y + rect.h - 0.02], color=header_color, lw=3.0, solid_capstyle='butt', zorder=3)
+        safe_text(ax, rect.x + 0.28, rect.y + rect.h - 0.36, title, fontsize=8.8, fontweight='bold', color=header_color, ha='left', va='center')
+        safe_text(ax, rect.x + 0.28, rect.y + rect.h - 0.78, subtitle, fontsize=12.0, fontweight='bold', color=TEXT_MAIN, va='center')
+        ax.plot([rect.x + 0.28, rect.x + rect.w - 0.28], [rect.y + rect.h - 1.04, rect.y + rect.h - 1.04], color='#E5E7EB', lw=0.8, zorder=2)
+        render_bullet_block(ax, rect.x + 0.28, rect.y + rect.h - 1.28, points, max_chars=37, fontsize=9.4, color=TEXT_MUTED, line_spacing=0.24, item_spacing=item_spacing)
 
 
 def create_base_slide(slide_num, title, citation="", category="GCI WORLD 2026 | FINAL ASSIGNMENT PoC PROPOSAL"):
@@ -165,24 +171,23 @@ lgb = BENCH['LightGBM (Preferred)']
 # SLIDE 1: TITLE
 fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=DPI)
 ax = fig.add_axes([0, 0, 1, 1])
-ax.set_facecolor('#0B1329')
+ax.set_facecolor('#162238')
 ax.set_xlim(0, 16)
 ax.set_ylim(0, 9)
 ax.axis('off')
 
-draw_card(ax, Rect(0.8, 0.8, 14.4, 7.4), bg='#111C44', border='#1E293B', lw=1.5, radius=0.25)
-draw_card(ax, Rect(1.2, 5.8, 13.6, 0.05), bg=SECONDARY, border=SECONDARY)
-safe_text(ax, 1.5, 6.8, "PROOF OF CONCEPT (PoC) PROPOSAL", fontsize=11.5, fontweight='bold', color='#60A5FA', va='center')
-safe_text(ax, 1.5, 5.0, "Subscriber retention and\nValue-at-Risk targeting for Company A", fontsize=28, fontweight='bold', color='#FFFFFF', va='center', linespacing=1.2)
-safe_text(ax, 1.5, 3.6, f"Protecting ${P2['gross_preserved']/1e6:.2f}M in annual billing (+${P2['margin_adj_net']/1e6:.2f}M net after 50% margin and campaign cost)", fontsize=13.0, color='#94A3B8', va='center')
+ax.plot([1.2, 14.8], [6.25, 6.25], color='#475E82', lw=1.4)
+safe_text(ax, 1.2, 6.65, "PROOF OF CONCEPT (PoC) PROPOSAL", fontsize=10.5, fontweight='bold', color='#A3B8D4', va='center')
+safe_text(ax, 1.2, 5.15, "Subscriber retention and\nValue-at-Risk targeting for Company A", fontsize=28.5, fontweight='bold', color='#F8FAFC', va='center', linespacing=1.22)
+safe_text(ax, 1.2, 3.85, f"Protecting ${P2['gross_preserved']/1e6:.2f}M in annual billing (+${P2['margin_adj_net']/1e6:.2f}M net after 50% margin and campaign cost)", fontsize=13.0, color='#CBD5E1', va='center')
 
-draw_card(ax, Rect(1.5, 1.3, 13.0, 1.6), bg='#1E293B', border='#334155', radius=0.15)
-safe_text(ax, 2.0, 2.2, "AUTHOR", fontsize=9, fontweight='bold', color='#60A5FA', va='center')
-safe_text(ax, 2.0, 1.8, "Diwakar Venkat (Omnicampus: DiwakarVenkat)", fontsize=11.5, fontweight='bold', color='#FFFFFF', va='center')
-safe_text(ax, 2.0, 1.48, "IT Consulting Associate | Final Assignment", fontsize=10, color='#CBD5E1', va='center')
-safe_text(ax, 10.2, 2.2, "SCOPE", fontsize=9, fontweight='bold', color='#60A5FA', va='center')
-safe_text(ax, 10.2, 1.8, "Client: Company A (Wireless Operator)", fontsize=10.5, color='#FFFFFF', va='center')
-safe_text(ax, 10.2, 1.48, f"{DS['total_customers']:,} subscribers (31–60 day churn window)", fontsize=10, color='#CBD5E1', va='center')
+draw_card(ax, Rect(1.2, 1.2, 13.6, 1.7), bg='#1E2E4A', border='#33496B', lw=1.0, radius=0.08)
+safe_text(ax, 1.7, 2.35, "AUTHOR", fontsize=8.8, fontweight='bold', color='#A3B8D4', va='center')
+safe_text(ax, 1.7, 1.92, "Diwakar Venkat (Omnicampus: DiwakarVenkat)", fontsize=11.5, fontweight='bold', color='#F8FAFC', va='center')
+safe_text(ax, 1.7, 1.54, "IT Consulting Associate | Final Assignment", fontsize=10, color='#CBD5E1', va='center')
+safe_text(ax, 9.6, 2.35, "SCOPE", fontsize=8.8, fontweight='bold', color='#A3B8D4', va='center')
+safe_text(ax, 9.6, 1.92, "Client: Company A (Wireless Operator)", fontsize=11.0, fontweight='bold', color='#F8FAFC', va='center')
+safe_text(ax, 9.6, 1.54, f"{DS['total_customers']:,} subscribers (31–60 day churn window)", fontsize=10, color='#CBD5E1', va='center')
 save_slide(pdf, fig, 1)
 
 # SLIDE 2: EXECUTIVE SUMMARY
@@ -193,34 +198,36 @@ pillars = [
      [f"• {DS['overall_churn_rate']:.1%} churn leaves ${DS['churned_monthly_rev']/1e6:.2f}M/mo at risk.",
       "• No churn scoring today.",
       "• Blanket offers waste money on $15/mo accounts."],
-     ACCENT_RED, '#FEF2F2', '#FCA5A5'),
+     ACCENT_RED),
     ("2. EVIDENCE", "What precedes defection",
      ["• Churn rises from 37.6% to 55.1% past Month 9.",
       "• Churners cut usage by -22.8% before leaving.",
       f"• LightGBM reaches {lgb['ROC_AUC']:.3f} AUC ({CV['lgbm_cv_mean_auc']:.3f} CV)."],
-     SECONDARY, '#EFF6FF', '#93C5FD'),
+     PRIMARY),
     ("3. PLAN", "Two distinct interventions",
      ["• Pillar 2: Spend $45/sub on top 20% Value-at-Risk.",
       "• Pillar 1: $50 vouchers lose -$155K on 50% margin.",
-      "• Limit Pillar 1 to <=$20 digital credits."],
-     PRIMARY, '#F8FAFC', CARD_BORDER),
+      "• Limit Pillar 1 to ≤$20 digital credits."],
+     SECONDARY),
     ("4. IMPACT", "50% margin economics",
      [f"• Pillar 2 adds +${P2['margin_adj_net']/1e6:.2f}M/yr net ({P2['roi_margin_adj']:.2f}x ROI).",
       f"• Preserves ${P2['gross_preserved']/1e6:.2f}M in annual billing.",
       f"• Breaks even at an {P2['breakeven_save_rate']:.1%} save rate."],
-     ACCENT_GREEN, '#ECFDF5', '#6EE7B7')
+     ACCENT_GREEN)
 ]
-for idx, (tag, heading, bullets, accent_col, bg_col, b_col) in enumerate(pillars):
-    rect = Rect(0.8 + idx * 3.65, 2.65, 3.45, 4.75)
-    draw_card(ax, rect, bg=bg_col, border=b_col, radius=0.15)
-    draw_card(ax, Rect(rect.x, rect.y + rect.h - 0.70, rect.w, 0.70), bg=accent_col, border=accent_col, radius=0.15)
-    safe_text(ax, rect.x + rect.w / 2, rect.y + rect.h - 0.35, tag, fontsize=9.8, fontweight='bold', color='#FFFFFF', ha='center', va='center')
-    safe_text(ax, rect.x + 0.22, rect.y + rect.h - 1.08, heading, fontsize=11.0, fontweight='bold', color=TEXT_MAIN, va='center')
-    render_bullet_block(ax, rect.x + 0.22, rect.y + rect.h - 1.48, bullets, max_chars=28, fontsize=9.2, color=TEXT_MUTED, line_spacing=0.22, item_spacing=0.24)
+for idx, (tag, heading, bullets, accent_col) in enumerate(pillars):
+    rect = Rect(0.8 + idx * 3.65, 3.05, 3.45, 4.30)
+    draw_card(ax, rect, bg=CARD_BG, border=CARD_BORDER, lw=1.0, radius=0.08)
+    ax.plot([rect.x + 0.06, rect.x + rect.w - 0.06], [rect.y + rect.h - 0.02, rect.y + rect.h - 0.02], color=accent_col, lw=3.0, solid_capstyle='butt', zorder=3)
+    safe_text(ax, rect.x + 0.24, rect.y + rect.h - 0.34, tag, fontsize=8.8, fontweight='bold', color=accent_col, ha='left', va='center')
+    safe_text(ax, rect.x + 0.24, rect.y + rect.h - 0.72, heading, fontsize=11.0, fontweight='bold', color=TEXT_MAIN, va='center')
+    ax.plot([rect.x + 0.24, rect.x + rect.w - 0.24], [rect.y + rect.h - 0.96, rect.y + rect.h - 0.96], color='#E5E7EB', lw=0.8, zorder=2)
+    render_bullet_block(ax, rect.x + 0.24, rect.y + rect.h - 1.18, bullets, max_chars=29, fontsize=9.2, color=TEXT_MUTED, line_spacing=0.24, item_spacing=0.26)
 
-draw_card(ax, Rect(0.8, 1.25, 14.4, 1.15), bg='#EFF6FF', border='#93C5FD', radius=0.12)
-safe_text(ax, 1.1, 2.02, "DECISION NEEDED", fontsize=9.5, fontweight='bold', color=PRIMARY, va='center')
-safe_text(ax, 1.1, 1.62, f"Approve a 2,000-account Pillar 2 pilot to verify the 11.2% break-even save rate before scaling to 20,000 accounts [3].", fontsize=9.2, color=TEXT_MAIN, va='center')
+draw_card(ax, Rect(0.8, 1.35, 14.4, 1.35), bg='#F5F5F4', border=CARD_BORDER, radius=0.08)
+ax.plot([0.82, 0.82], [1.43, 2.62], color=PRIMARY, lw=3.5, zorder=3)
+safe_text(ax, 1.15, 2.25, "DECISION NEEDED", fontsize=9.2, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 1.15, 1.78, "Approve a 2,000-account Pillar 2 pilot to verify the 11.2% break-even save rate before scaling to 20,000 accounts [3].", fontsize=9.6, color=TEXT_MAIN, va='center')
 save_slide(pdf, fig, 2)
 
 # SLIDE 3: MARKET ANALYSIS
@@ -234,9 +241,9 @@ trends = [
     ("A 5-point drop in defection lifts profit 25% to 85%",
      "Longer tenure spreads fixed service overhead and lowers support costs per account [1]."),
     ("Risk-only targeting can waste budget",
-     "Field experiments show targeting high-risk accounts without holdout controls often funds people who still leave or never intended to [3].")
+     "Field experiments show targeting high-risk accounts without holdout controls often funds subscribers who would leave anyway or never intended to leave [3].")
 ]
-render_titled_bullets(ax, 1.2, 6.35, trends, max_chars=46, title_fs=10.5, body_fs=9.2, title_gap=0.28, line_h=0.22, item_gap=0.38)
+render_titled_bullets(ax, 1.2, 6.35, trends, max_chars=49, title_fs=10.5, body_fs=9.2, title_gap=0.28, line_h=0.22, item_gap=0.38)
 
 draw_card(ax, Rect(8.1, 1.2, 7.1, 6.2))
 safe_text(ax, 8.4, 7.0, "PUBLISHED BENCHMARKS & PoC ASSUMPTIONS", fontsize=12, fontweight='bold', color=PRIMARY, va='center')
@@ -244,9 +251,9 @@ draw_kpi_badge(ax, Rect(8.4, 4.9, 3.1, 1.7), "Company A Sample", "49.56%", "31�
 draw_kpi_badge(ax, Rect(11.8, 4.9, 3.1, 1.7), "Acquisition Multiplier", "5x - 25x", "Cost vs Retention (HBR [2])", val_color=PRIMARY)
 draw_kpi_badge(ax, Rect(8.4, 2.9, 3.1, 1.7), "5% Retention Lift", "+25% - 85%", "Profit Impact (HBR [1])", val_color=ACCENT_GREEN)
 draw_kpi_badge(ax, Rect(11.8, 2.9, 3.1, 1.7), "Uplift Validation", "Holdout RCT", "Required by Ascarza (2018) [3]", val_color=SECONDARY)
-draw_card(ax, Rect(8.4, 1.4, 6.5, 1.25), bg='#F8FAFC', border='#E2E8F0', radius=0.1)
+draw_card(ax, Rect(8.4, 1.4, 6.5, 1.25), bg='#F5F5F4', border=CARD_BORDER, radius=0.08)
 safe_text(ax, 8.6, 2.35, "PLANNING ASSUMPTIONS (NOT CITED BENCHMARKS)", fontsize=8.5, fontweight='bold', color=TEXT_MAIN, va='center')
-safe_text(ax, 8.6, 1.95, "Campaign costs ($45 / $50 / $20), 25% save rate, and 50% margin are internal\nplanning assumptions tested across 10%–35% save rates on Slide 13.", fontsize=7.8, color=TEXT_MUTED, va='top', linespacing=1.25)
+safe_text(ax, 8.6, 1.95, "Campaign costs ($45 / $50 / $20), the 25% save rate, and the 50% margin are internal\nplanning assumptions tested across 10%–35% save rates on Slide 13.", fontsize=7.8, color=TEXT_MUTED, va='top', linespacing=1.25)
 save_slide(pdf, fig, 3)
 
 # SLIDE 4: CURRENT STATE
@@ -268,10 +275,10 @@ render_bullet_block(ax, 1.1, 4.55, bullets_s4, max_chars=42, fontsize=9.0, color
 
 draw_card(ax, Rect(8.0, 1.2, 7.2, 4.2))
 safe_text(ax, 8.3, 5.05, "MONTHLY BILLING SPLIT ($ MILLIONS / MO)", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
-ax_sub = fig.add_axes([0.53, 0.17, 0.40, 0.33])
+ax_sub = fig.add_axes([0.56, 0.18, 0.37, 0.31])
 vals_rev = [(DS['total_monthly_rev'] - DS['churned_monthly_rev'])/1e6, DS['churned_monthly_rev']/1e6]
-ax_sub.barh(['Retained\n($2.98M/mo)', 'Churned\n($2.87M/mo)'], vals_rev, color=[SECONDARY, ACCENT_RED], height=0.45)
-ax_sub.set_xlim(0, 4.2)
+ax_sub.barh(['Retained\n($2.98M/mo)', 'Churned\n($2.87M/mo)'], vals_rev, color=[PRIMARY, ACCENT_RED], height=0.45)
+ax_sub.set_xlim(0, 4.4)
 for idx, val in enumerate(vals_rev):
     ax_sub.text(val + 0.08, idx, f"${val:.2f}M/mo ({val/(DS['total_monthly_rev']/1e6)*100:.1f}%)", va='center', fontweight='bold', fontsize=10)
 ax_sub.set_xlabel('Monthly Billing ($ Millions)', fontsize=10, fontweight='bold')
@@ -319,9 +326,9 @@ safe_text(ax, 10.2, 7.0, "WHY WE RANK BY P(CHURN) x ARPU", fontsize=11.5, fontwe
 insights_s7 = [
     ("10x spread in monthly billing", "Decile 10 averages $157.87/mo against Decile 1 at $15.23/mo."),
     ("Churn is flat across deciles", "Top-decile accounts leave at 49.2%, nearly identical to the 49.56% base rate."),
-    ("Value-at-Risk adds +9.1 pp lift", "Ranking by P(Churn) x ARPU raises target-cohort churn from 48.4% (ARPU alone) to 57.5% at $115.97 ARPU [5].")
+    ("Value-at-Risk adds +9.1 pp lift", "Ranking by P(Churn) x ARPU lifts target-cohort churn from 48.4% (ARPU alone) to 57.5% at $115.97 ARPU [5].")
 ]
-render_titled_bullets(ax, 10.2, 6.35, insights_s7, max_chars=34, title_fs=10.0, body_fs=9.0, title_gap=0.25, line_h=0.21, item_gap=0.35)
+render_titled_bullets(ax, 10.2, 6.35, insights_s7, max_chars=36, title_fs=10.0, body_fs=9.0, title_gap=0.25, line_h=0.21, item_gap=0.35)
 save_slide(pdf, fig, 7)
 
 # SLIDE 8: ML ARCHITECTURE
@@ -329,7 +336,7 @@ fig, ax = create_base_slide(8, "How we split the data and built 117 features",
                             citation="Sources: [5] Neslin et al. (2006); [6] Ke et al. (2017); [8] Pedregosa et al. (2011).")
 steps_s8 = [
     ("1. SPLIT FIRST", "Zero test leakage",
-     ["• Split 80k train / 20k test before touching features.",
+     ["• Split 80,000 train / 20,000 test before touching features.",
       "• Fit medians, categories, and scalers on train only [8].",
       "• Keep var_score out of model inputs; compute post-scoring."]),
     ("2. FEATURES", f"{DS['n_features_engineered']} inputs total",
@@ -337,11 +344,15 @@ steps_s8 = [
       "• rev_per_mou (#3) and base_charge_ratio (#7) ranked in top 10.",
       "• No post-churn fields included."]),
     ("3. VALIDATION", "5-fold CV + hold-out",
-     ["• 5-fold Stratified CV on train gave 0.6975 +/- 0.0048 AUC.",
+     ["• 5-fold Stratified CV on train gave 0.6975 ± 0.0048 AUC.",
       "• Held-out 20,000 accounts used to compare four models.",
       "• Scored on ROC-AUC and PR-AUC for rank ordering [5]."])
 ]
-render_three_card_grid(ax, steps_s8, header_color=PRIMARY, item_spacing=0.32)
+render_three_card_grid(ax, steps_s8, header_color=PRIMARY, y=2.65, h=4.65, item_spacing=0.30)
+draw_card(ax, Rect(0.8, 1.30, 14.4, 1.05), bg='#F5F5F4', border=CARD_BORDER, radius=0.08)
+ax.plot([0.82, 0.82], [1.38, 2.27], color=PRIMARY, lw=3.2, zorder=3)
+safe_text(ax, 1.15, 2.02, "PIPELINE GUARANTEE", fontsize=8.8, fontweight='bold', color=PRIMARY, va='center')
+safe_text(ax, 1.15, 1.62, "All feature ratios, imputations, and LightGBM CV folds execute strictly inside training data before any hold-out scoring.", fontsize=9.2, color=TEXT_MAIN, va='center')
 save_slide(pdf, fig, 8)
 
 # SLIDE 9: BENCHMARK
@@ -353,7 +364,7 @@ safe_text(ax, 1.1, 7.0, "HOLD-OUT TEST RESULTS (N=20,000)", fontsize=11, fontwei
 headers = ['Model', 'Accuracy', 'ROC-AUC', 'F1-Score', 'Recall']
 col_x = [1.1, 4.0, 5.1, 6.2, 7.3]
 y_t = 6.4
-draw_card(ax, Rect(1.0, y_t - 0.15, 7.4, 0.48), bg='#F1F5F9', border='#CBD5E1')
+draw_card(ax, Rect(1.0, y_t - 0.15, 7.4, 0.48), bg='#F5F5F4', border='#D6D3D1', radius=0.06)
 for h_text, cx in zip(headers, col_x):
     safe_text(ax, cx, y_t + 0.08, h_text, fontsize=9.0, fontweight='bold', color=TEXT_MAIN, va='center')
 
@@ -361,23 +372,23 @@ bench_rows = [
     ("Logistic Regression (Baseline)", '#FFFFFF', False),
     ("Random Forest Classifier", '#FFFFFF', False),
     ("XGBoost (Regularized)", '#FFFFFF', False),
-    ("LightGBM (Preferred)", '#EFF6FF', True),
+    ("LightGBM (Preferred)", '#F5F5F4', True),
 ]
 for model_name, bg_r, highlight in bench_rows:
     m = BENCH[model_name]
     y_t -= 0.62
-    draw_card(ax, Rect(1.0, y_t - 0.14, 7.4, 0.48), bg=bg_r, border=CARD_BORDER)
+    draw_card(ax, Rect(1.0, y_t - 0.14, 7.4, 0.48), bg=bg_r, border=PRIMARY if highlight else CARD_BORDER, lw=1.2 if highlight else 0.9, radius=0.06)
     safe_text(ax, col_x[0], y_t + 0.10, model_name, fontsize=9.0, fontweight='bold' if highlight else 'normal', color=PRIMARY if highlight else TEXT_MAIN, va='center')
     safe_text(ax, col_x[1], y_t + 0.10, f"{m['Accuracy']:.2%}", fontsize=9.0, color=TEXT_MUTED, va='center')
     safe_text(ax, col_x[2], y_t + 0.10, f"{m['ROC_AUC']:.4f}", fontsize=9.0, fontweight='bold', color=ACCENT_GREEN if highlight else TEXT_MUTED, va='center')
     safe_text(ax, col_x[3], y_t + 0.10, f"{m['F1_Score']:.4f}", fontsize=9.0, color=TEXT_MUTED, va='center')
     safe_text(ax, col_x[4], y_t + 0.10, f"{m['Recall']:.2%}", fontsize=9.0, color=TEXT_MUTED, va='center')
 
-draw_card(ax, Rect(1.0, 1.40, 7.4, 2.25), bg='#F8FAFC', border='#E2E8F0', radius=0.1)
+draw_card(ax, Rect(1.0, 1.40, 7.4, 2.25), bg='#F5F5F4', border=CARD_BORDER, radius=0.08)
 safe_text(ax, 1.2, 3.35, "WHY WE PICKED LIGHTGBM", fontsize=9.5, fontweight='bold', color=PRIMARY, va='center')
 champ_bullets = [
-    f"• Tied with XGBoost on AUC ({lgb['ROC_AUC']:.4f} vs {BENCH['XGBoost (Regularized)']['ROC_AUC']:.4f}, inside +/-{CV['lgbm_cv_std_auc']:.4f} CV noise).",
-    f"• 5-fold CV on train: {CV['lgbm_cv_mean_auc']:.4f} +/- {CV['lgbm_cv_std_auc']:.4f} AUC ({lgb['PR_AUC']:.4f} PR-AUC).",
+    f"• Tied with XGBoost on AUC ({lgb['ROC_AUC']:.4f} vs {BENCH['XGBoost (Regularized)']['ROC_AUC']:.4f}, inside ±{CV['lgbm_cv_std_auc']:.4f} CV noise).",
+    f"• 5-fold CV on train: {CV['lgbm_cv_mean_auc']:.4f} ± {CV['lgbm_cv_std_auc']:.4f} AUC ({lgb['PR_AUC']:.4f} PR-AUC).",
     "• Preferred because it trains and scores batch accounts faster [6]."
 ]
 render_bullet_block(ax, 1.2, 2.98, champ_bullets, max_chars=56, fontsize=8.4, color=TEXT_MUTED, line_spacing=0.20, item_spacing=0.18)
@@ -404,12 +415,12 @@ save_slide(pdf, fig, 10)
 
 # SLIDE 11: STRATEGIC PILLAR 1
 fig, ax = create_base_slide(11, "Why a $50 hardware voucher loses $155K on aging accounts",
-                            citation="Sources: Company A non-overlapping 300–420d cohort (P>=0.50); PoC assumptions: 25% save rate, 50% margin.")
+                            citation="Sources: Company A non-overlapping 300–420d cohort (P≥0.50); PoC assumptions: 25% save rate, 50% margin.")
 sol1_cards = [
     ("1. COHORT", "12,295 aging accounts",
-     [f"• Users in days 300–420 outside Pillar 2, gated at P >= 0.50.",
+     [f"• Accounts in days 300–420 outside Pillar 2, gated at P ≥ 0.50.",
       f"• Churn is high ({P1_50['target_churn']:.1%}), but ARPU is only ${P1_50['target_arpu']:.2f}/mo.",
-      f"• Expect {P1_50['expected_churners']:,} churners."]),
+      f"• {P1_50['expected_churners']:,} expected churners."]),
     ("2. $50 VOUCHER FAILS", "-$155,443 at 50% margin",
      [f"• Costs ${P1_50['campaign_cost']:,.0f} upfront ($50 per account).",
       f"• Saves {P1_50['saved_accounts']:,} accounts (${P1_50['gross_preserved']:,.0f} gross billing).",
@@ -419,10 +430,11 @@ sol1_cards = [
       f"• At 25% save rate: +${P1_20['margin_adj_net']:,.0f} net ({P1_20['roi_margin_adj']:.2f}x ROI).",
       f"• Break-even drops to {P1_20['breakeven_save_rate']:.1%}."])
 ]
-render_three_card_grid(ax, sol1_cards, header_color=ACCENT_AMBER, y=2.65, h=4.75, item_spacing=0.22)
-draw_card(ax, Rect(0.8, 1.25, 14.4, 1.15), bg='#FFFBEB', border='#FDE68A', radius=0.12)
-safe_text(ax, 1.1, 2.02, "ASSUMPTION CAVEAT", fontsize=9.5, fontweight='bold', color='#92400E', va='center')
-safe_text(ax, 1.1, 1.62, "+$213,407 assumes a $20 credit saves 25% just like a $50 voucher. At a 15% save rate, margin-adjusted net drops to +$0.03M (Slide 13).", fontsize=9.0, color='#78350F', va='center')
+render_three_card_grid(ax, sol1_cards, header_color=ACCENT_AMBER, y=2.65, h=4.65, item_spacing=0.22)
+draw_card(ax, Rect(0.8, 1.25, 14.4, 1.15), bg='#F5F5F4', border=CARD_BORDER, radius=0.08)
+ax.plot([0.82, 0.82], [1.33, 2.32], color=ACCENT_AMBER, lw=3.5, zorder=3)
+safe_text(ax, 1.15, 2.02, "ASSUMPTION CAVEAT", fontsize=9.2, fontweight='bold', color=ACCENT_AMBER, va='center')
+safe_text(ax, 1.15, 1.62, "+$213,407 assumes a $20 credit saves 25% just like a $50 voucher. At a 15% save rate, margin-adjusted net drops to +$0.03M (Slide 13).", fontsize=9.2, color=TEXT_MAIN, va='center')
 save_slide(pdf, fig, 11)
 
 # SLIDE 12: STRATEGIC PILLAR 2
@@ -430,11 +442,11 @@ fig, ax = create_base_slide(12, "Spending $45 per account on the top 20% Value-a
                             citation="Sources: Company A Top 20% VaR simulation; [3] Ascarza (2018) JMR; [5] Neslin et al. (2006) JMR.")
 sol2_cards = [
     ("1. TARGET COHORT", "20,000 high-value users",
-     [f"• Top 20% ranked by P(Churn) x ARPU [5].",
+     ["• Top 20% ranked by P(Churn) x ARPU [5].",
       f"• Mean ARPU is ${P2['target_arpu']:.2f}/mo with {P2['target_churn']:.1%} churn.",
       "• Model adds +9.1 pp churn over ARPU sorting."]),
     ("2. OUTREACH PLAN", "Care calls and plan fixes",
-     ["• Trigger when change_mou < -20% or top 20% VaR.",
+     ["• Trigger when change_mou < -20% or account ranks in top 20% VaR.",
       "• Right-size plans for accounts hit by overage fees.",
       "• Hold out 10% randomly to measure true lift [3]."]),
     ("3. MARGIN-ADJ RETURN", "+$1.10M net at 50% margin",
@@ -442,12 +454,16 @@ sol2_cards = [
       f"• 25% save rate keeps {P2['saved_accounts']:,} users (${P2['gross_preserved']/1e6:.2f}M gross).",
       f"• Net gain is +${P2['margin_adj_net']/1e6:.2f}M ({P2['roi_margin_adj']:.2f}x ROI; {P2['breakeven_save_rate']:.1%} break-even)."])
 ]
-render_three_card_grid(ax, sol2_cards, header_color=PRIMARY, item_spacing=0.30)
+render_three_card_grid(ax, sol2_cards, header_color=PRIMARY, y=2.65, h=4.65, item_spacing=0.28)
+draw_card(ax, Rect(0.8, 1.25, 14.4, 1.15), bg='#F5F5F4', border=CARD_BORDER, radius=0.08)
+ax.plot([0.82, 0.82], [1.33, 2.32], color=ACCENT_GREEN, lw=3.5, zorder=3)
+safe_text(ax, 1.15, 2.02, "OPERATIONAL PRIORITY", fontsize=9.2, fontweight='bold', color=ACCENT_GREEN, va='center')
+safe_text(ax, 1.15, 1.62, "Pillar 2 captures 84% of combined margin-adjusted upside ($1.10M) while staying net-positive even if save rates halve to 12%.", fontsize=9.2, color=TEXT_MAIN, va='center')
 save_slide(pdf, fig, 12)
 
 # SLIDE 13: BUSINESS CASE & SENSITIVITY TABLE
-fig, ax = create_base_slide(13, "Pillar 2 returns +$1.10M at 50% margin and breaks even at 11.2%",
-                            citation="Sources: Company A simulation (N=20,000 scaled to 100k); planning assumptions: 25% save rate, 50% margin.")
+fig, ax = create_base_slide(13, "Pillar 2 returns +$1.10M at 50% margin and breaks even at an 11.2% save rate",
+                            citation="Sources: Company A simulation (N=20,000 scaled to 100,000); planning assumptions: 25% save rate, 50% margin.")
 draw_card(ax, Rect(0.8, 1.2, 8.2, 6.2))
 embed_image(ax, 'figures/fig7_profit_curve.png', Rect(0.9, 1.3, 8.0, 6.0))
 
@@ -461,23 +477,23 @@ safe_text(ax, 9.6, 4.75, "SAVE-RATE SENSITIVITY (50% MARGIN)", fontsize=8.8, fon
 t_headers = ['Save Rate', 'P2 Gross', 'P2 Net (50%)', 'P1($50) Net', 'P1($20) Net']
 t_cols = [9.65, 10.65, 11.75, 12.95, 14.05]
 ty = 4.35
-draw_card(ax, Rect(9.55, ty - 0.14, 5.4, 0.36), bg='#F1F5F9', border='#CBD5E1')
+draw_card(ax, Rect(9.55, ty - 0.14, 5.4, 0.36), bg='#F5F5F4', border='#D6D3D1', radius=0.05)
 for th, tx in zip(t_headers, t_cols):
     safe_text(ax, tx, ty + 0.04, th, fontsize=7.3, fontweight='bold', color=TEXT_MAIN, va='center')
 
 for row in SENS:
     ty -= 0.45
     is_base = abs(row['save_rate'] - 0.25) < 0.01
-    draw_card(ax, Rect(9.55, ty - 0.14, 5.4, 0.36), bg='#ECFDF5' if is_base else '#FFFFFF', border=CARD_BORDER)
+    draw_card(ax, Rect(9.55, ty - 0.14, 5.4, 0.36), bg='#F5F5F4' if is_base else '#FFFFFF', border=PRIMARY if is_base else CARD_BORDER, lw=1.0 if is_base else 0.7, radius=0.05)
     safe_text(ax, t_cols[0], ty + 0.04, f"{row['save_rate']:.0%}", fontsize=7.6, fontweight='bold' if is_base else 'normal', color=TEXT_MAIN, va='center')
     safe_text(ax, t_cols[1], ty + 0.04, f"${row['p2_gross_m']:.2f}M", fontsize=7.6, color=TEXT_MUTED, va='center')
-    safe_text(ax, t_cols[2], ty + 0.04, f"${row['p2_margin_net_m']:+.2f}M", fontsize=7.6, fontweight='bold', color=ACCENT_GREEN if row['p2_margin_net_m'] >= 0 else ACCENT_RED, va='center')
-    safe_text(ax, t_cols[3], ty + 0.04, f"${row['p1_50_margin_net_m']:+.2f}M", fontsize=7.6, color=ACCENT_GREEN if row['p1_50_margin_net_m'] >= 0 else ACCENT_RED, va='center')
-    safe_text(ax, t_cols[4], ty + 0.04, f"${row['p1_20_margin_net_m']:+.2f}M", fontsize=7.6, color=ACCENT_GREEN if row['p1_20_margin_net_m'] >= 0 else ACCENT_RED, va='center')
+    safe_text(ax, t_cols[2], ty + 0.04, fmt_signed_m(row['p2_margin_net_m']), fontsize=7.6, fontweight='bold', color=ACCENT_GREEN if row['p2_margin_net_m'] >= 0 else ACCENT_RED, va='center')
+    safe_text(ax, t_cols[3], ty + 0.04, fmt_signed_m(row['p1_50_margin_net_m']), fontsize=7.6, color=ACCENT_GREEN if row['p1_50_margin_net_m'] >= 0 else ACCENT_RED, va='center')
+    safe_text(ax, t_cols[4], ty + 0.04, fmt_signed_m(row['p1_20_margin_net_m']), fontsize=7.6, color=ACCENT_GREEN if row['p1_20_margin_net_m'] >= 0 else ACCENT_RED, va='center')
 
-draw_card(ax, Rect(9.55, 1.40, 5.4, 0.90), bg='#F8FAFC', border='#E2E8F0', radius=0.08)
+draw_card(ax, Rect(9.55, 1.40, 5.4, 0.90), bg='#F5F5F4', border=CARD_BORDER, radius=0.06)
 safe_text(ax, 9.7, 2.02, "BOTTOM LINE", fontsize=8.0, fontweight='bold', color=PRIMARY, va='center')
-safe_text(ax, 9.7, 1.68, "Pillar 2 pays back in 5.4 months and stays positive down to 11.2% (+$0.30M at 15%).\nOnly pilot Pillar 1 if delivered as a <=$20 digital credit.", fontsize=7.3, color=TEXT_MUTED, va='center', linespacing=1.2)
+safe_text(ax, 9.7, 1.68, "Pillar 2 pays back in 5.4 months and stays positive down to 11.2% (+$0.30M at 15%).\nOnly pilot Pillar 1 if delivered as a ≤$20 digital credit.", fontsize=7.3, color=TEXT_MUTED, va='center', linespacing=1.2)
 save_slide(pdf, fig, 13)
 
 # SLIDE 14: ROADMAP
@@ -490,22 +506,23 @@ phases = [
       "• Compare save rate to the 11.2% break-even."]),
     ("DAYS 61–120", "Holdout RCT and offer test",
      ["• Split treatment vs control 50/50 [3].",
-      "• Test <=$20 digital credits on aging accounts.",
+      "• Test ≤$20 digital credits on aging accounts.",
       "• Block $50 subsidies on low-ARPU plans."]),
     ("DAYS 121–180", "CRM rollout",
      ["• Push risk flags into retention agent queues.",
       "• Retrain monthly to catch drift.",
       "• Report net margin lift weekly."])
 ]
-render_three_card_grid(ax, phases, header_color=PRIMARY, y=2.4, h=5.0, item_spacing=0.30)
-draw_card(ax, Rect(0.8, 1.2, 14.4, 1.0), bg='#FFFBEB', border='#FDE68A', radius=0.1)
-safe_text(ax, 1.1, 1.85, "CONTROLS", fontsize=9.0, fontweight='bold', color='#92400E', va='center')
-safe_text(ax, 1.1, 1.48, "• Keep a 10% untreated holdout group to verify we do not pay incentives to accounts that would stay anyway.\n• Cap outreach at 2 messages per 60-day window.", fontsize=8.4, color='#78350F', va='center', linespacing=1.2)
+render_three_card_grid(ax, phases, header_color=PRIMARY, y=2.65, h=4.65, item_spacing=0.30)
+draw_card(ax, Rect(0.8, 1.25, 14.4, 1.15), bg='#F5F5F4', border=CARD_BORDER, radius=0.08)
+ax.plot([0.82, 0.82], [1.33, 2.32], color=ACCENT_AMBER, lw=3.5, zorder=3)
+safe_text(ax, 1.15, 1.98, "CONTROLS", fontsize=9.2, fontweight='bold', color=ACCENT_AMBER, va='center')
+safe_text(ax, 1.15, 1.56, "• Keep a 10% untreated holdout group to verify we do not pay incentives to accounts that would stay anyway.\n• Cap outreach at 2 messages per 60-day window.", fontsize=8.8, color=TEXT_MAIN, va='center', linespacing=1.25)
 save_slide(pdf, fig, 14)
 
 # SLIDE 15: REFERENCES & DISCLOSURES
 fig, ax = create_base_slide(15, "References and AI disclosure")
-draw_card(ax, Rect(0.8, 1.2, 7.0, 6.2))
+draw_card(ax, Rect(0.8, 1.2, 7.0, 6.2), radius=0.08)
 safe_text(ax, 1.1, 7.0, "REFERENCES (1/2)", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 lit_items = [
     ("[1] Reichheld, F. F., & Sasser, W. E., Jr. (1990)", "Zero Defections: Quality Comes to Services. Harvard Business Review, 68(5), 105-111."),
@@ -514,9 +531,9 @@ lit_items = [
     ("[4] Verbeke, W., et al. (2012)", "Building comprehensible customer churn prediction models. IEEE TKDE, 24(12), 2192-2204."),
     ("[5] Neslin, S. A., et al. (2006)", "Defection Detection: Measuring Predictive Accuracy of Churn Models. JMR, 43(2), 204-211.")
 ]
-render_titled_bullets(ax, 1.1, 6.45, lit_items, max_chars=48, title_fs=8.8, body_fs=7.6, title_gap=0.20, line_h=0.16, item_gap=0.16)
+render_titled_bullets(ax, 1.1, 6.45, lit_items, max_chars=52, title_fs=8.8, body_fs=7.6, title_gap=0.20, line_h=0.16, item_gap=0.16)
 
-draw_card(ax, Rect(8.1, 1.2, 7.1, 6.2))
+draw_card(ax, Rect(8.1, 1.2, 7.1, 6.2), radius=0.08)
 safe_text(ax, 8.4, 7.0, "SOFTWARE REFERENCES (2/2) & AI DISCLOSURE", fontsize=11, fontweight='bold', color=PRIMARY, va='center')
 methods = [
     ("Libraries",
@@ -524,9 +541,9 @@ methods = [
     ("Generative AI disclosure",
      "Google Gemini (Antigravity IDE agent) assisted with Python edits and slide layout. All models, 5-fold CV, and financial checks ran on Client.csv and Record.csv in DiwakarVenkat.ipynb.\nRepo: https://github.com/Diva143V/Final-Assignment"),
     ("Submitted files",
-     "• Omnicampus account: DiwakarVenkat\n• Files: DiwakarVenkat.pdf | DiwakarVenkat.ipynb | DiwakarVenkat_references.txt")
+     "Omnicampus account: DiwakarVenkat\nFiles: DiwakarVenkat.pdf | DiwakarVenkat.ipynb | DiwakarVenkat_references.txt")
 ]
-render_titled_bullets(ax, 8.4, 6.45, methods, max_chars=48, title_fs=8.8, body_fs=7.6, title_gap=0.22, line_h=0.17, item_gap=0.18)
+render_titled_bullets(ax, 8.4, 6.45, methods, max_chars=56, title_fs=8.8, body_fs=7.6, title_gap=0.22, line_h=0.17, item_gap=0.18)
 save_slide(pdf, fig, 15)
 
 pdf.close()
