@@ -138,12 +138,13 @@ def render_three_card_grid(ax, cards, header_color=PRIMARY, y=2.1, h=5.0, item_s
 
 
 def create_base_slide(slide_num, title, citation="", category="GCI WORLD 2026 | FINAL ASSIGNMENT PoC PROPOSAL"):
-    fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=DPI)
+    fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=DPI, facecolor=BG_COLOR)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_facecolor(BG_COLOR)
     ax.set_xlim(0, 16)
     ax.set_ylim(0, 9)
     ax.axis('off')
+    ax.add_patch(patches.Rectangle((0, 0), 16, 9, facecolor=BG_COLOR, edgecolor='none', zorder=0))
 
     safe_text(ax, 0.8, 8.45, category.upper(), fontsize=9.2, fontweight='bold', color=SECONDARY, va='center')
     safe_text(ax, 0.8, 8.05, title, fontsize=18.5, fontweight='bold', color=TEXT_MAIN, va='center')
@@ -160,7 +161,7 @@ def create_base_slide(slide_num, title, citation="", category="GCI WORLD 2026 | 
 
 
 def save_slide(pdf, fig, _slide_num):
-    pdf.savefig(fig)
+    pdf.savefig(fig, facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
@@ -169,12 +170,13 @@ pdf = PdfPages(PDF_PATH)
 lgb = BENCH['LightGBM (Preferred)']
 
 # SLIDE 1: TITLE
-fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=DPI)
+fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=DPI, facecolor='#162238')
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_facecolor('#162238')
 ax.set_xlim(0, 16)
 ax.set_ylim(0, 9)
 ax.axis('off')
+ax.add_patch(patches.Rectangle((0, 0), 16, 9, facecolor='#162238', edgecolor='none', zorder=0))
 
 ax.plot([1.2, 14.8], [6.25, 6.25], color='#475E82', lw=1.4)
 safe_text(ax, 1.2, 6.65, "PROOF OF CONCEPT (PoC) PROPOSAL", fontsize=10.5, fontweight='bold', color='#A3B8D4', va='center')
