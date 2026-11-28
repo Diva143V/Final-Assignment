@@ -1,6 +1,7 @@
 LIST OF REFERENCES & LITERATURE CITATIONS
 Candidate Name: Diwakar Venkat
 Omnicampus Account: DiwakarVenkat
+Submitted Files: DiwakarVenkat.pdf, DiwakarVenkat.ipynb
 Assignment: GCI World Final Assignment - Company A Telecom PoC Business Proposal
 
 1. Bain & Company (2023). "Preserving Mobile Subscriber Lifetime Value in Saturated Markets." Bain Global Telecom Practice Research.
@@ -25,7 +26,12 @@ https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-
 https://doi.org/10.1145/2939672.2939785
 
 8. Pedregosa, F., et al. (2011). "Scikit-learn: Machine Learning in Python." Journal of Machine Learning Research, 12, 2825-2830.
+https://jmlr.org/papers/v12/pedregosa11a.html
+
+9. McKinney, W. (2010). "Data Structures for Statistical Computing in Python." Proceedings of the 9th Python in Science Conference (SciPy 2010), 56-61.
+https://doi.org/10.25080/Majora-92bf1922-00a
 
 GENERATIVE AI DISCLOSURE STATEMENT:
-In compliance with Omnicampus guidelines, Generative AI assistance (Google Gemini / Antigravity AI Agent) was used to assist in structuring the analytical framework, drafting markdown documentation, and styling visualizations. All model training, data preprocessing, statistical validation, and financial calculations were independently and reproducibly executed on Company A's raw dataset in the attached Jupyter Notebook (DiwakarVenkat_notebook.ipynb).
-Chat Session Reference: 10e48b56-d4ca-46d7-9ec9-4f10e6f81cc8
+In compliance with Omnicampus guidelines, Generative AI assistance (Google Gemini / Antigravity IDE Agent) was used to assist in structuring the analytical framework, refactoring Python scripts, and formatting slide layouts. All model training, data preprocessing, statistical validation, and financial calculations were independently and reproducibly executed on Company A's raw dataset in the attached Jupyter Notebook (DiwakarVenkat.ipynb).
+Project Repository URL (including scripts & artifacts): https://github.com/Diva143V/Final-Assignment
+Local IDE Session Reference (no public chat URL generated): 10e48b56-d4ca-46d7-9ec9-4f10e6f81cc8
