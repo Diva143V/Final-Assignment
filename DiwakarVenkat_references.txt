@@ -2,41 +2,29 @@ LIST OF REFERENCES & LITERATURE CITATIONS
 Candidate Name: Diwakar Venkat
 Omnicampus Account: DiwakarVenkat
 Submitted Files: DiwakarVenkat.pdf, DiwakarVenkat.ipynb
-Assignment: GCI World Final Assignment - Company A Telecom PoC Business Proposal
+Assignment: GCI World Final Assignment - Company A Telecom PoC
 
-1. Reichheld, F. F., & Sasser, W. E., Jr. (1990). "Zero Defections: Quality Comes to Services." Harvard Business Review, 68(5), 105-111. [Demonstrates that reducing defections by 5% increases service-industry profits by 25% to 85%+]
-https://hbr.org/1990/09/zero-defections-quality-comes-to-services
+[1] Reichheld, F. F., & Sasser, W. E., Jr. (1990). Zero Defections: Quality Comes to Services. Harvard Business Review, 68(5), 105-111. https://hbr.org/1990/09/zero-defections-quality-comes-to-services
 
-2. Gallo, A. (2014). "The Value of Keeping the Right Customers." Harvard Business Review. [Synthesizes empirical benchmarks showing customer acquisition costs 5x to 25x more than retention]
-https://hbr.org/2014/10/the-value-of-keeping-the-right-customers
+[2] Gallo, A. (2014). The Value of Keeping the Right Customers. Harvard Business Review. https://hbr.org/2014/10/the-value-of-keeping-the-right-customers
 
-3. Ascarza, E. (2018). "Retention Futility: Targeting High-Risk Customers Might Be Ineffective." Journal of Marketing Research, 55(1), 80-98. [Demonstrates via field experiments that targeting purely by churn risk can waste spend on 'sleeping dogs' or never-saved customers, motivating holdout RCTs and value/uplift prioritization]
-https://doi.org/10.1509/jmr.16.0163
+[3] Ascarza, E. (2018). Retention Futility: Targeting High-Risk Customers Might Be Ineffective. Journal of Marketing Research, 55(1), 80-98. https://doi.org/10.1509/jmr.16.0163
 
-4. Verizon Communications Inc. (2024-2025). "Quarterly Earnings & Operational Metrics Reports." [Verifiable U.S. Tier-1 carrier postpaid phone churn benchmark of ~0.8%-1.1% monthly]
-https://www.verizon.com/about/investors/quarterly-reports
+[4] Verbeke, W., Martens, D., Mues, C., & Baesens, B. (2012). Building comprehensible customer churn prediction models with advanced rule induction techniques. IEEE Transactions on Knowledge and Data Engineering, 24(12), 2192-2204. https://doi.org/10.1109/TKDE.2011.177
 
-5. Verbeke, W., Martens, D., Mues, C., & Baesens, B. (2012). "Building comprehensible customer churn prediction models with advanced rule induction techniques." IEEE Transactions on Knowledge and Data Engineering, 24(12), 2192-2204.
-https://doi.org/10.1109/TKDE.2011.177
+[5] Neslin, S. A., Gupta, S., Kamakura, W., Lu, J., & Mason, C. H. (2006). Defection Detection: Measuring and Understanding the Predictive Accuracy of Customer Churn Models. Journal of Marketing Research, 43(2), 204-211. https://doi.org/10.1509/jmkr.43.2.204
 
-6. Neslin, S. A., Gupta, S., Kamakura, W., Lu, J., & Mason, C. H. (2006). "Defection Detection: Measuring and Understanding the Predictive Accuracy of Customer Churn Models." Journal of Marketing Research, 43(2), 204-211.
-https://doi.org/10.1509/jmkr.43.2.204
+[6] Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T. Y. (2017). LightGBM: A Highly Efficient Gradient Boosting Decision Tree. Advances in Neural Information Processing Systems (NeurIPS 2017), 30, 3146-3154. https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree
 
-7. Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T. Y. (2017). "LightGBM: A Highly Efficient Gradient Boosting Decision Tree." Advances in Neural Information Processing Systems (NeurIPS 2017), 30, 3146-3154.
-https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree
+[7] Chen, T., & Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785-794. https://doi.org/10.1145/2939672.2939785
 
-8. Chen, T., & Guestrin, C. (2016). "XGBoost: A Scalable Tree Boosting System." Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785-794.
-https://doi.org/10.1145/2939672.2939785
+[8] Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 12, 2825-2830. https://jmlr.org/papers/v12/pedregosa11a.html
 
-9. Pedregosa, F., et al. (2011). "Scikit-learn: Machine Learning in Python." Journal of Machine Learning Research, 12, 2825-2830.
-https://jmlr.org/papers/v12/pedregosa11a.html
+[9] McKinney, W. (2010). Data Structures for Statistical Computing in Python. Proceedings of the 9th Python in Science Conference (SciPy 2010), 56-61. https://doi.org/10.25080/Majora-92bf1922-00a
 
-10. McKinney, W. (2010). "Data Structures for Statistical Computing in Python." Proceedings of the 9th Python in Science Conference (SciPy 2010), 56-61.
-https://doi.org/10.25080/Majora-92bf1922-00a
+PLANNING ASSUMPTIONS:
+Unit campaign costs ($45/sub for Pillar 2; $50 hardware credit and $20 digital credit for Pillar 1), the 25% baseline save rate, and the 50% telecom operating contribution margin are planning assumptions tested across 10%-35% save rates in DiwakarVenkat.ipynb and Slide 13.
 
-NOTE ON FINANCIAL ASSUMPTIONS:
-Unit campaign costs ($45/sub for Pillar 2; $50 hardware credit and $20 digital credit for Pillar 1), the 25% baseline save rate, and the 50% telecom operating contribution margin are explicit PoC planning assumptions (not derived from external reports), stress-tested via Break-Even and Sensitivity Analysis across 10%-35% save rates in DiwakarVenkat.ipynb and Slide 13.
-
-GENERATIVE AI DISCLOSURE STATEMENT:
-In compliance with Omnicampus guidelines, Generative AI assistance (Google Gemini / Antigravity IDE Agent) was used to assist in structuring the analytical framework, refactoring Python scripts, and formatting slide layouts. All model training, 5-fold cross-validation, preprocessing, and financial sensitivity calculations were independently and reproducibly executed on Company A's raw dataset in the attached Jupyter Notebook (DiwakarVenkat.ipynb).
-Project Repository URL (including scripts & artifacts): https://github.com/Diva143V/Final-Assignment
+GENERATIVE AI DISCLOSURE:
+Google Gemini (Antigravity IDE agent) assisted with Python script edits and slide layout formatting. Model training, 5-fold cross-validation, preprocessing, and financial calculations run directly on telecom/Client.csv and telecom/Record.csv inside DiwakarVenkat.ipynb.
+Project Repository URL: https://github.com/Diva143V/Final-Assignment

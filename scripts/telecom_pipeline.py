@@ -12,7 +12,6 @@ from sklearn.metrics import (
 
 
 def load_and_merge_data(client_path='telecom/Client.csv', record_path='telecom/Record.csv'):
-    """Load Client and Record CSVs and inner-join on Customer_ID."""
     client_df = pd.read_csv(client_path)
     record_df = pd.read_csv(record_path)
     merged_df = pd.merge(client_df, record_df, on='Customer_ID', how='inner')
